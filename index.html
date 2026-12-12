@@ -55,22 +55,22 @@ function job(name,v,check,apply){
  setTimeout(tick,350);
 }
 function uid(){return Math.max(Date.now(),...data.vms.map(v=>Number(v.id)+1))}
-function power(id){
+function v02_power(id){
  const v=data.vms.find(x=>x.id===id);if(!v||busy(v))return;
  if(!v.on){const e=validate(v,id);if(e){failed('Power on',v,e);return}}
  basePower(id);
 }
-function installOS(id){
+function v02_installOS(id){
  const v=data.vms.find(x=>x.id===id);if(!v||busy(v))return;
  if(diskUsage(v.ds,id)+physical({...v,installed:true})>2000){failed('Install guest OS',v,'Insufficient datastore capacity for installation');return}
  baseInstall(id);
 }
-function snapshot(id){
+function v02_snapshot(id){
  const v=data.vms.find(x=>x.id===id);if(!v||busy(v))return;
  if(diskUsage(v.ds)+1>2000){failed('Create snapshot',v,'Datastore has insufficient space for the simulated snapshot');return}
  baseSnap(id);
 }
-function resetLab(){if(running.size){alert('Wait for running tasks before resetting.');return}baseReset();normalize();save();render()}
+function v02_resetLab(){if(running.size){alert('Wait for running tasks before resetting.');return}baseReset();normalize();save();render()}
 function editSafe(id){const v=data.vms.find(x=>x.id===id);if(v&&!busy(v))startVM(id)}
 function cloneVM(id){
  const v=data.vms.find(x=>x.id===id);if(!v||busy(v))return;
@@ -158,7 +158,7 @@ render=function(){
  }
  $('tasks').innerHTML=taskTable(data.tasks);
 };
-function consoleVM(id){
+function v02_consoleVM(id){
  const v=data.vms.find(x=>x.id===id);if(!v)return;if(!v.on||!v.installed){baseConsole(id);return}
  $('mt').textContent='VM Console · '+v.name;
  $('steps').innerHTML='<div class="current">'+esc(v.os)+'</div><div>Terminal simulado</div><div>Digite help</div>';
@@ -184,5 +184,6 @@ function command(v,line){
  return 'Command not supported in this simulation. Type help.';
 }
 function runCommand(event,id){event.preventDefault();const v=data.vms.find(x=>x.id===id),line=$('cmd').value;$('cmd').value='';if(!v||!v.on)return;if(['cls','clear'].includes(line.trim().toLowerCase())){$('term').textContent='';return}$('term').textContent+='\n'+(v.os.includes('Windows')?'PS> ':'$ ')+line+'\n'+command(v,line)+'\n';$('term').scrollTop=$('term').scrollHeight}
+power=v02_power;installOS=v02_installOS;snapshot=v02_snapshot;resetLab=v02_resetLab;consoleVM=v02_consoleVM;
 render();
 </script></body></html>
