@@ -890,4 +890,15 @@ const snap94old=snapshot;snapshot=function(id){if(guard94('snapshot',id))return 
 const move94old=move613;move613=function(v,h,live){return guard94('migration',v.id)?move94old(v,h,live):false};
 const render94old=render;render=function(){render94old();let h=document.querySelector('header');if(h){h.innerHTML=h.innerHTML.replace(/v0[.]9[.]3/g,'v0.9.4');h.insertAdjacentHTML('beforeend',btn('Administration · '+esc(identity94),'admin94()'))}};
 render();save();
+
+/* v0.9.5: policy-aware DRS recommendations and HA placement. */
+function rank95(candidates){return candidates.slice().sort((a,b)=>a.penalty-b.penalty||b.gain-a.gain)}
+function penalty95(v,h){return violations92(rules92(),data.vms,v.id,h).filter(r=>!r.required).length}
+function candidates95(){let load=h=>data.vms.filter(v=>v.on&&v.host===h).reduce((n,v)=>n+Number(v.cpu),0),out=[];for(let v of data.vms.filter(v=>v.on))for(let h of hosts.filter(h=>h!==v.host)){let error=eligible613(v,h,true),diff=load(v.host)-load(h),gain=Math.abs(diff)-Math.abs(diff-2*Number(v.cpu)),penalty=penalty95(v,h),current=penalty95(v,v.host);if(!error&&(penalty<current||gain>0&&penalty<=current))out.push({v,h,gain,penalty})}return rank95(out)}
+drs613=function(apply=false){let c=candidates95()[0];if(!c)return 'No eligible policy-aware balancing move';if(apply&&!move613(c.v,c.h,true))return 'Migration denied or failed';return c.v.name+' → '+c.h+' · vCPU balance gain '+c.gain+' · preferred violations '+c.penalty};
+failover613=function(){if(!ha613().ha)return;for(let v of data.vms.filter(v=>v.on&&!cfg03(v.host)?.online)){let hs=hosts.filter(h=>h!==v.host&&!eligible613(v,h)).sort((a,b)=>penalty95(v,a)-penalty95(v,b));if(hs.length){let old=v.host;v.host=hs[0];engine611().events.unshift({time:new Date().toLocaleString(),object:v.name,severity:'Warning',state:'HA restart',reason:old+' → '+v.host});task613base('HA restart',v.name,'Completed',old+' → '+v.host)}else{let reason=hosts.filter(h=>h!==v.host).map(h=>h+': '+eligible613(v,h)).join('; ');task613base('HA restart',v.name,'Failed',reason)}}save()};
+function clusterGuard95(fn){return function(...args){if(identity94!=='Administrator'){task('Access denied','IT-CLUSTER','Failed',identity94);return alert('Administrator required')}return fn(...args)}}
+toggleHA613=clusterGuard95(toggleHA613);setDRS613=clusterGuard95(setDRS613);evaluate613=clusterGuard95(evaluate613);apply613=clusterGuard95(apply613);maint613=clusterGuard95(maint613);saveRule92=clusterGuard95(saveRule92);toggleRule92=clusterGuard95(toggleRule92);deleteRule92=clusterGuard95(deleteRule92);
+const config95old=config613;config613=function(){return config95old()+'<h2>Policy-aware DRS candidates</h2>'+table(['VM','Destination','vCPU balance gain','Preferred violations'],candidates95().map(c=>row([esc(c.v.name),esc(c.h),String(c.gain),String(c.penalty)])))+'<p>Required rules block HA and migration. Preferred rules influence placement. HA runs as a simulated system operation.</p>'};
+const render95old=render;render=function(){render95old();let h=document.querySelector('header');if(h)h.innerHTML=h.innerHTML.replace(/v0[.]9[.]4/g,'v0.9.5')};render();save();
 </script></body></html>
