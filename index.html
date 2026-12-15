@@ -1060,8 +1060,13 @@ function linuxShellRC6(g,q){
  const path=p=>{if(!p||!/^[a-zA-Z0-9_./-]+$/.test(p))return null;let parts=[];for(const x of (p.startsWith('/')?p:fs.cwd+'/'+p).split('/')){if(x==='..')parts.pop();else if(x&&x!=='.')parts.push(x)}return '/'+parts.join('/')};
  const node=p=>fs.nodes.find(n=>n.path===p), parent=p=>p.slice(0,p.lastIndexOf('/'))||'/';
  const p=path(a[1]);
+ if(cmd==='whoami')return 'root';
+ if(cmd==='stat'){let n=node(p);return n?'File: '+n.path+'\nType: '+n.type+'\nAccess: '+n.mode:'No such file or directory'}
+ if(cmd==='rmdir'||cmd==='rm'){let n=node(p);if(!n||p==='/')return 'Invalid path';if(cmd==='rm'&&n.type!=='file')return 'Is a directory';if(cmd==='rmdir'&&(n.type!=='dir'||fs.nodes.some(x=>x.path!==p&&parent(x.path)===p)))return 'Not an empty directory';if(fs.cwd===p||fs.cwd.startsWith(p+'/'))return 'Directory is in use';fs.nodes=fs.nodes.filter(x=>x.path!==p);return ''}
+ if(cmd==='cp'||cmd==='mv'){let n=node(p),t=path(a[2]);if(!n||n.type!=='file'||!t||node(t)||node(parent(t))?.type!=='dir')return 'Invalid source or destination';fs.nodes.push({...n,path:t});if(cmd==='mv')fs.nodes=fs.nodes.filter(x=>x.path!==p);return ''}
+ if(cmd==='echo'){let i=a.indexOf('>');if(i<0)return a.slice(1).join(' ');let t=path(a[i+1]);if(!t||i!==a.length-2||node(parent(t))?.type!=='dir'||node(t)?.type==='dir')return 'Invalid destination';let n=node(t);if(!n){n={path:t,type:'file',mode:'644',content:''};fs.nodes.push(n)}n.content=a.slice(1,i).join(' ')+'\n';return ''}
  if(cmd==='pwd')return fs.cwd;
- if(cmd==='help')return 'pwd, ls [-l] [path], cd, mkdir, touch, cat, chmod, useradd, id, systemctl status/start/stop/restart ssh';
+ if(cmd==='help')return 'pwd, ls [-l] [path], cd, mkdir, touch, cat, chmod, whoami, stat, echo [> file], cp, mv, rm, rmdir, useradd, id, systemctl status/start/stop/restart ssh';
  if(cmd==='ls'){let long=a[1]==='-l', t=path(a[long?2:1]||fs.cwd),n=node(t);if(!n)return 'No such file or directory';let list=n.type==='dir'?fs.nodes.filter(x=>x.path!==t&&parent(x.path)===t):[n];return list.map(x=>(long?x.type+' '+x.mode+' root ': '')+(x.path.split('/').pop()||'/')).join('\n')}
  if(cmd==='cd'){let t=path(a[1]||'/');if(node(t)?.type!=='dir')return 'Not a directory';fs.cwd=t;return ''}
  if(cmd==='mkdir'||cmd==='touch'){if(!p||node(parent(p))?.type!=='dir')return 'Invalid path or missing parent';if(node(p))return cmd==='touch'&&node(p).type==='file'?'':'Already exists';fs.nodes.push({path:p,type:cmd==='mkdir'?'dir':'file',mode:cmd==='mkdir'?'755':'644',content:''});return ''}
