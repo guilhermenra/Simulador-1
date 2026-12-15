@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IT Infrastructure Lab 1.0-RC6-preview | vSphere</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IT Infrastructure Lab 1.0-RC7-preview | vSphere</title><style>
 *{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;color:#253746;background:#f4f7f9}header{background:#173747;color:white;display:flex;align-items:center;gap:18px;padding:15px 22px}header strong{font-size:20px}header small{margin-left:auto;color:#c5dce5}nav{background:white;border-bottom:1px solid #cad4da;padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap}button{cursor:pointer;border:1px solid #087aa5;background:white;color:#087aa5;border-radius:3px;padding:8px 12px;font-weight:600}button:hover{background:#e6f4fa}button.primary{background:#087aa5;color:white}button:disabled{opacity:.4;cursor:default}main{display:grid;grid-template-columns:255px 1fr;min-height:72vh}aside{background:white;border-right:1px solid #ccd7dd;padding:16px 8px}aside h4{margin:5px 12px 14px}aside button{border:0;text-align:left;width:100%;font-weight:400;color:#253746;padding:9px}aside .active{background:#dceef7;color:#006a94}article{padding:25px;min-width:0}h1{font-size:25px;font-weight:500;margin:0 0 6px}h2{font-size:17px;margin:22px 0 12px}p{line-height:1.5}.muted{color:#617782;font-size:13px}.tiles{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.tile{background:white;border:1px solid #ccd7dd;padding:16px;flex:1;min-width:145px}.tile b{display:block;font-size:24px;margin:8px 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:12px;border-bottom:1px solid #dbe2e6}th{background:#edf2f5;color:#52646e;font-size:12px}tr[data-id]{cursor:pointer}tr[data-id]:hover{background:#e6f4fa}.scroll{overflow:auto}.good{color:#22834a}.off{color:#657680}.warn{color:#b2650b}.panel{background:white;padding:16px;border:1px solid #ccd7dd;margin:12px 0}.taskbar{background:white;border-top:1px solid #ccd7dd;padding:14px 22px}.taskbar h2{margin:0 0 10px}dialog{width:min(800px,95vw);border:1px solid #9aadb8;border-radius:4px;padding:0;box-shadow:0 8px 50px #0004}dialog::backdrop{background:#0d263b80}.modal-head{padding:18px 22px;background:#173747;color:white;font-size:20px}.modal-body{display:grid;grid-template-columns:210px 1fr;min-height:350px}.steps{background:#edf2f5;padding:15px}.steps div{padding:10px 5px;color:#75848d}.steps .current{font-weight:700;color:#087aa5;background:#d9eaf2}.fields{padding:22px}.fields h2{margin:0 0 16px}label{display:block;margin:13px 0 5px;font-weight:600}input,select{width:100%;padding:9px;border:1px solid #aebdc6;border-radius:2px;background:white;font:inherit}footer{padding:15px 22px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #ccd7dd}.error{color:#b22525;margin:12px 0}.exercise{border-left:4px solid #087aa5;background:#eaf4f8;padding:12px 16px;margin:15px 0}.exercise b{display:block;margin-bottom:5px}@media(max-width:700px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #ccd7dd}article{padding:15px}.modal-body{grid-template-columns:1fr}.steps{display:none}header small{display:none}}
 
 header{background:#172f40;position:sticky;top:0;z-index:3;padding:11px 20px}header strong{font-weight:500}nav{gap:2px;padding:7px 12px;background:#f6f8fa}nav button{border-color:transparent;border-radius:0;font-size:13px;padding:10px}nav button.primary{background:#dbeef7;color:#006b97;border-bottom:3px solid #0079b8}main{grid-template-columns:290px minmax(0,1fr);min-height:67vh}aside{padding:10px 8px;background:#f9fbfc}article{background:#fff;padding:20px 24px}aside button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}aside input{margin-bottom:10px}aside button.selected{background:#cde7f6;color:#005b85;font-weight:600}.breadcrumb{font-size:12px;color:#617782;margin-bottom:12px}.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #ccd7dd;margin:16px 0}.tabs button{border:0;color:#425c6b;border-radius:0;font-weight:400}.tabs .primary{background:#e9f4fa;color:#006e9c;border-bottom:3px solid #0079b8;font-weight:600}.tile{border:1px solid #d5e0e6;border-radius:3px;min-width:135px}.taskbar{max-height:240px;overflow:auto;background:#f7f9fa}.taskbar table td{padding:8px}.meter{height:8px;background:#e2e9ef;border-radius:3px;overflow:hidden;margin-top:6px}.meter span{display:block;background:#0079ac;height:100%}.ctx{position:fixed;z-index:12;background:white;border:1px solid #bac9d2;box-shadow:0 6px 20px #142b3830;padding:5px;min-width:190px}.ctx button{display:block;width:100%;text-align:left;border:0;font-weight:400;color:#243c49}.terminal{background:#10202c;color:#e4f4ee;padding:14px;border-radius:3px;min-height:220px;max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px monospace}.consoleform{display:flex;gap:8px;margin-top:8px}.consoleform input{flex:1}.note{color:#526a79;font-size:12px;margin:10px 0}.warnpanel{background:#fff8e9;border-left:3px solid #ca871b;padding:12px}.modal-body{min-height:290px}.fields{max-height:64vh;overflow:auto}.task-fail{color:#b22525}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar input{max-width:280px}.tree-label{font-size:11px;text-transform:uppercase;color:#627885;padding:8px 12px}.status-dot{font-size:10px;margin-right:5px}.spark{width:100%;height:100px;display:block}.meterlabel{display:flex;justify-content:space-between;gap:12px;margin:8px 0 3px} @media(max-width:700px){main{grid-template-columns:1fr}header{position:static}article{padding:14px}aside{max-height:250px;overflow:auto}.fields{max-height:58vh}}
@@ -1049,7 +1049,7 @@ const volRC3old=volumesView05;volumesView05=function(){let c=a05();return volRC3
 const lunRC3old=lunsView05;lunsView05=function(){return lunRC3old()+'<h2>LUN lifecycle</h2>'+table(['LUN','Capacity GB','Actions'],a05().luns.map((l,i)=>row([esc(l.name),l.size,btn('Resize','lunResizeRC3('+i+')')+btn('Unmap','lunUnmapRC3('+i+')')+btn('Delete','lunDeleteRC3('+i+')')])) )};
 function storageHealthRC3(){form03('Storage connectivity · ESXi',table(['Datastore','Host','Capacity GB','Consumed GB','Access'],stores.flatMap(s=>hosts.map(h=>row([esc(s),esc(h),cap05(s),diskUsage(s),esc(access05(h,s).reason)]))))+'<p>Capacity and connectivity are simulated; no real storage commands are executed.</p>','closeModal()','Close')}
 const storageMoveRC3old=storage613;storage613=function(id){migrateRC24(id);if(draftRC24?.id===id){draftRC24.type=1;draftRC24.step=1;showRC24()}};
-const renderRC3=render;render=function(){renderRC3();let h=document.querySelector('header');if(h){h.innerHTML=h.innerHTML.replace(/1[.]0-RC2[.]4/g,'1.0-RC6-preview');h.insertAdjacentHTML('beforeend',btn('Storage connectivity','storageHealthRC3()'))}};render();
+const renderRC3=render;render=function(){renderRC3();let h=document.querySelector('header');if(h){h.innerHTML=h.innerHTML.replace(/1[.]0-RC2[.]4/g,'1.0-RC7-preview');h.insertAdjacentHTML('beforeend',btn('Storage connectivity','storageHealthRC3()'))}};render();
 
 /* RC6 incremental: per-VM Linux filesystem, shell and service lifecycle.
  * Additive state under os75; existing guest commands remain available.
@@ -1131,4 +1131,54 @@ const shellRC5base=guestRun74;guestRun74=function(id){let v=data.vms.find(x=>x.i
 const runRC6old=guestRun74;guestRun74=function(id){let v=data.vms.find(x=>x.id===id);if(v?.installed&&guestReady74(v)&&family90(v.os)==='ubuntu'){let q=$('guestCmd74').value.trim(),g=os75(v),before=JSON.stringify(g),out=linuxShellRC6(g,q);if(out!==null){if(before!==JSON.stringify(g))save();$('guestOut74').textContent=out||'(completed)';return}}return runRC6old(id)};
 const shellRC6old=guestShell74;guestShell74=function(id){shellRC6old(id);let v=data.vms.find(x=>x.id===id);if(v?.installed&&family90(v.os)==='ubuntu')$('guestOut74').textContent='Ubuntu training shell (root simulation). Type help.'};
 
+
+/* RC6.1: restricted simulated shell sessions; no real authentication. */
+const linuxRootRC61=linuxShellRC6;
+linuxShellRC6=function(g,q){
+ const a=q.trim().split(/\s+/),c=a[0];
+ if(!g.fsRC6)linuxRootRC61(g,'pwd');
+ const fs=g.fsRC6, user=fs.sessionRC61||'root';
+ if(c==='su'){let target=a[1];if(user!=='root')return 'Permission denied: return to root with exit';if(target!=='root'&&!g.users.includes(target))return 'Unknown user';linuxRootRC61(g,'id '+target);fs.sessionRC61=target;return 'Session: '+target}
+ if(c==='exit'){fs.sessionRC61='root';return 'Session: root'}
+ if(c==='whoami')return user;
+ if(['id','groups'].includes(c)&&!a[1])return linuxRootRC61(g,c+' '+user);
+ if(c==='help')return linuxRootRC61(g,q)+', su USER, exit';
+ if(user==='root')return linuxRootRC61(g,q);
+ const uid=fs.uidRC6?.find(x=>x.active&&x.name===user)?.uid;
+ if(uid===undefined){fs.sessionRC61='root';return 'Session expired'}
+ const resolve=p=>{if(!p||!/^[a-zA-Z0-9_./-]+$/.test(p))return null;let z=[];for(let x of (p.startsWith('/')?p:fs.cwd+'/'+p).split('/')){if(x==='..')z.pop();else if(x&&x!=='.')z.push(x)}return '/'+z.join('/')};
+ const node=p=>fs.nodes.find(n=>n.path===p),par=p=>p.slice(0,p.lastIndexOf('/'))||'/';
+ const allow=(n,b)=>!!n&&(Number(String(n.mode)[(n.uidRC6??0)===uid?0:2])&b)===b;
+ const traverse=p=>{if(!p)return false;while(p!=='/'){p=par(p);if(!allow(node(p),1))return false}return true};
+ const access=(p,b)=>traverse(p)&&allow(node(p),b);
+ const create=p=>!!p&&access(par(p),3);
+ const p=resolve(a[1]), t=resolve(a[2]), denied='Permission denied';
+ if(['useradd','userdel','chown'].includes(c)||c==='systemctl'&&!['status','is-active','is-enabled'].includes(a[1]))return denied;
+ if(c==='cat'&&p!=='/etc/passwd'&&!access(p,4))return denied;
+ if(c==='stat'&&!traverse(p))return denied;
+ if(c==='cd'&&!access(resolve(a[1]||'/'),1))return denied;
+ if(c==='ls'){let x=resolve(a[a[1]==='-l'?2:1]||fs.cwd);if(!access(x,node(x)?.type==='dir'?5:4))return denied}
+ if(c==='chmod'&&(!traverse(t)||node(t)?.uidRC6!==uid))return denied;
+ if(['rm','rmdir'].includes(c)&&!create(p))return denied;
+ if(['mkdir','touch'].includes(c)&&!(node(p)?access(p,2):create(p)))return denied;
+ if(['cp','mv'].includes(c)&&(!access(p,4)||!create(t)||(c==='mv'&&!create(p))))return denied;
+ if(c==='echo'&&a.includes('>')){let x=resolve(a[a.indexOf('>')+1]);if(!(node(x)?access(x,2):create(x)))return denied}
+ const before=new Set(fs.nodes.map(n=>n.path)),out=linuxRootRC61(g,q);
+ for(const n of fs.nodes)if(!before.has(n.path)&&c!=='mv')n.uidRC6=uid;
+ return out===null?'Unsupported command in restricted session':out;
+};
+/* RC7 preview: live derived alarms, no fabricated telemetry. */
+function collectRC7(vms,hostNames,storeNames,api){
+ const alarms=[];
+ const add=(severity,object,message)=>alarms.push({severity,object,message});
+ for(const h of hostNames)if(!api.hostOnline(h))add('Critical',h,'Host unavailable');
+ for(const d of storeNames){let cap=api.capacity(d),used=api.used(d);if(cap>0&&used/cap>=.85)add(used>=cap?'Critical':'Warning',d,'Datastore capacity '+Math.round(used/cap*100)+'%');}
+ for(const v of vms){if(!v.on)continue;if(!api.storage(v))add('Critical',v.name,'Storage inaccessible');if(!api.network(v))add('Warning',v.name,'Network disconnected');if(v.installed&&v.os75?.member91){let status=api.domain(v);if(!status.endsWith('Controller reachable'))add('Warning',v.name,status)}}
+ return alarms;
+}
+function monitorRC7(){
+ const alarms=collectRC7(data.vms,hosts,stores,{hostOnline:h=>!!cfg03(h)?.online,capacity:cap05,used:diskUsage,storage:v=>access05(v.host,v.ds).ok,network:v=>networkState(v).ok,domain:domainStatus91});
+ form03('Infrastructure monitoring · RC7 Preview','<p>Derived from current lab state; refresh after changes. No real telemetry.</p>'+table(['Severity','Object','Alarm'],alarms.map(a=>row([esc(a.severity),esc(a.object),esc(a.message)])))+(alarms.length?'':'<p>No alarms detected by implemented checks.</p>')+btn('Refresh','monitorRC7()'),'closeModal()','Close');
+}
+const renderRC7base=render;render=function(){renderRC7base();let h=document.querySelector('header');if(h)h.insertAdjacentHTML('beforeend',btn('Infrastructure monitoring','monitorRC7()'))};render();
 </script></body></html>
