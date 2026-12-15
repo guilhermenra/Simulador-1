@@ -1091,13 +1091,13 @@ function linuxShellRC6(g,q){
  if(cmd==='cp'||cmd==='mv'){let n=node(p),t=path(a[2]);if(!n||n.type!=='file'||!t||node(t)||node(parent(t))?.type!=='dir')return 'Invalid source or destination';fs.nodes.push({...n,path:t});if(cmd==='mv')fs.nodes=fs.nodes.filter(x=>x.path!==p);return ''}
  if(cmd==='echo'){let i=a.indexOf('>');if(i<0)return a.slice(1).join(' ');let t=path(a[i+1]);if(!t||i!==a.length-2||node(parent(t))?.type!=='dir'||node(t)?.type==='dir')return 'Invalid destination';let n=node(t);if(!n){n={path:t,type:'file',mode:'644',content:''};fs.nodes.push(n)}n.content=a.slice(1,i).join(' ')+'\n';return ''}
  if(cmd==='pwd')return fs.cwd;
- if(cmd==='help')return 'pwd, ls [-l] [path], cd, mkdir, touch, cat, chmod, chown, whoami, stat, echo [> file], cp, mv, rm, rmdir, useradd, userdel, groups, id, getent passwd [user], systemctl status/start/stop/restart/enable/disable/is-enabled/is-active ssh';
+ if(cmd==='help')return 'pwd, ls [-l] [path], cd, mkdir, touch, cat, chmod, chown, whoami, stat, echo [> file], cp, mv, rm, rmdir, useradd [-m] USER, adduser USER, userdel, groups, id, getent passwd [user], systemctl status/start/stop/restart/enable/disable/is-enabled/is-active ssh';
  if(cmd==='ls'){let long=a[1]==='-l', t=path(a[long?2:1]||fs.cwd),n=node(t);if(!n)return 'No such file or directory';let list=n.type==='dir'?fs.nodes.filter(x=>x.path!==t&&parent(x.path)===t):[n];return list.map(x=>(long?x.type+' '+x.mode+' '+owner(x)+' ': '')+(x.path.split('/').pop()||'/')).join('\n')}
  if(cmd==='cd'){let t=path(a[1]||'/');if(node(t)?.type!=='dir')return 'Not a directory';fs.cwd=t;return ''}
  if(cmd==='mkdir'||cmd==='touch'){if(!p||node(parent(p))?.type!=='dir')return 'Invalid path or missing parent';if(node(p))return cmd==='touch'&&node(p).type==='file'?'':'Already exists';fs.nodes.push({path:p,type:cmd==='mkdir'?'dir':'file',mode:cmd==='mkdir'?'755':'644',content:''});return ''}
  if(cmd==='cat'){if(p==='/etc/passwd')return linuxShellRC6(g,'getent passwd');return node(p)?.type==='file'?node(p).content:'Not a regular file'}
  if(cmd==='chmod'){let n=node(path(a[2]));if(!n||!/^[0-7]{3}$/.test(a[1]||''))return 'Invalid mode or path';n.mode=a[1];return ''}
- if(cmd==='useradd'){let u=a[1];if(!/^[a-z_][a-z0-9_-]{0,31}$/.test(u||'')||u==='root'||g.users.includes(u))return 'Invalid or duplicate user';g.users.push(u);uidOf(u);return ''}
+ if(cmd==='useradd'||cmd==='adduser'){let makeHome=cmd==='adduser'||a[1]==='-m',u=a[cmd==='useradd'&&makeHome?2:1];if(a.length!==(cmd==='useradd'&&makeHome?3:2)||!/^[a-z_][a-z0-9_-]{0,31}$/.test(u||'')||u==='root'||g.users.includes(u))return 'Invalid or duplicate user';let home='/home/'+u;if(makeHome&&(node('/home')?.type!=='dir'||node(home)))return 'Home directory unavailable';g.users.push(u);let uid=uidOf(u);if(makeHome)fs.nodes.push({path:home,type:'dir',mode:'750',uidRC6:uid});return ''}
  if(cmd==='id'){let u=a[1]||'root',names=['root',...g.users].filter((x,i,l)=>l.indexOf(x)===i),i=names.indexOf(u);if(i<0)return 'No such user';let uid=uidOf(u);return 'uid='+uid+'('+u+') gid='+uid+'('+u+') groups='+uid+'('+u+')';}
  if(cmd==='userdel'){let u=a[1];if(!u||u==='root'||!g.users.includes(u))return 'Invalid or unknown user';uidOf(u);fs.uidRC6.find(x=>x.name===u&&x.active).active=false;g.users=g.users.filter(x=>x!==u);return '';}
  if(cmd==='groups'){let u=a[1]||'root';return u==='root'||g.users.includes(u)?u+' : '+u:'No such user';}
@@ -1153,7 +1153,7 @@ linuxShellRC6=function(g,q){
  const access=(p,b)=>traverse(p)&&allow(node(p),b);
  const create=p=>!!p&&access(par(p),3);
  const p=resolve(a[1]), t=resolve(a[2]), denied='Permission denied';
- if(['useradd','userdel','chown'].includes(c)||c==='systemctl'&&!['status','is-active','is-enabled'].includes(a[1]))return denied;
+ if(['useradd','adduser','userdel','chown'].includes(c)||c==='systemctl'&&!['status','is-active','is-enabled'].includes(a[1]))return denied;
  if(c==='cat'&&p!=='/etc/passwd'&&!access(p,4))return denied;
  if(c==='stat'&&!traverse(p))return denied;
  if(c==='cd'&&!access(resolve(a[1]||'/'),1))return denied;
