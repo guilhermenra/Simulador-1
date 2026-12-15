@@ -1089,7 +1089,18 @@ function powershellRC5(v,q){
  if(cmd==='get-help')return 'Get-Service, Get-WindowsFeature, Get-LocalUser, Get-NetFirewallRule, Get-DnsServerResourceRecord, Get-DhcpServerv4Scope';
  return null;
 }
-const shellRC5base=guestRun74;guestRun74=function(id){let v=data.vms.find(x=>x.id===id);if(v?.installed&&guestReady74(v)&&family90(v.os)==='windows'){let out=powershellRC5(v,$('guestCmd74').value);if(out!==null){$('guestOut74').textContent=out;return}}return shellRC5base(id)};
+// RC5: simulated service lifecycle, shared with Server Manager.
+function serviceCommandRC5(g,q){
+ const m=/^(start|stop|restart)-service\s+(?:-name\s+)?([a-z0-9_-]+)$/i.exec(q.trim());
+ if(!m)return null;
+ const name=Object.keys(g.services||{}).find(k=>k.toLowerCase()===m[2].toLowerCase()&&k!=='SSH');
+ if(!name)return {message:'Service not found',changed:false};
+ if(!(g.roles||[]).includes(name))return {message:'Install the server role first',changed:false};
+ const on=m[1].toLowerCase()!=='stop',changed=g.services[name]!==on;
+ g.services[name]=on;
+ return {message:name+' '+(on?'Running':'Stopped'),changed};
+}
+const shellRC5base=guestRun74;guestRun74=function(id){let v=data.vms.find(x=>x.id===id);if(v?.installed&&guestReady74(v)&&family90(v.os)==='windows'){let q=$('guestCmd74').value, result=serviceCommandRC5(os75(v),q);if(result){if(result.changed)save();$('guestOut74').textContent=result.message;return}let out=powershellRC5(v,q);if(out!==null){$('guestOut74').textContent=out;return}}return shellRC5base(id)};
 const runRC6old=guestRun74;guestRun74=function(id){let v=data.vms.find(x=>x.id===id);if(v?.installed&&guestReady74(v)&&family90(v.os)==='ubuntu'){let q=$('guestCmd74').value.trim(),g=os75(v),before=JSON.stringify(g),out=linuxShellRC6(g,q);if(out!==null){if(before!==JSON.stringify(g))save();$('guestOut74').textContent=out||'(completed)';return}}return runRC6old(id)};
 const shellRC6old=guestShell74;guestShell74=function(id){shellRC6old(id);let v=data.vms.find(x=>x.id===id);if(v?.installed&&family90(v.os)==='ubuntu')$('guestOut74').textContent='Ubuntu training shell (root simulation). Type help.'};
 
