@@ -1072,6 +1072,19 @@ function linuxShellRC6(g,q){
  if(cmd==='systemctl'&&a[2]==='ssh'){if(a[1]==='status')return g.services.SSH?'active (running)':'inactive (dead)';if(['start','stop','restart'].includes(a[1])){g.services.SSH=a[1]!=='stop';return ''}}
  return null;
 }
+/* RC5: read-only PowerShell training commands backed by existing guest state. */
+function powershellRC5(v,q){
+ const g=v.os75||{users:['Administrator'],roles:[],services:{}}, cmd=q.trim().toLowerCase();
+ if(cmd==='get-service')return 'Status    Name\n'+Object.entries(g.services).filter(([k])=>k!=='SSH').map(([k,on])=>(on?'Running':'Stopped')+'    '+k).join('\n');
+ if(cmd==='get-windowsfeature')return 'Installed roles\n'+(g.roles.join('\n')||'(none)');
+ if(cmd==='get-localuser')return g.users.join('\n');
+ if(cmd==='get-netfirewallrule')return (v.firewall93?.rules||[]).map(r=>[r.direction,r.action,'TCP',r.port].join(' ')).join('\n')||'(no custom rules)';
+ if(cmd==='get-dnsserverresourcerecord')return (g.domain80?.records||[]).map(r=>r.name+' A '+r.ip).join('\n')||'(no records)';
+ if(cmd==='get-dhcpserverv4scope'){let a=g.domain80?.scope;return a?a.start+' - '+a.end:'(no scope)'}
+ if(cmd==='get-help')return 'Get-Service, Get-WindowsFeature, Get-LocalUser, Get-NetFirewallRule, Get-DnsServerResourceRecord, Get-DhcpServerv4Scope';
+ return null;
+}
+const shellRC5base=guestRun74;guestRun74=function(id){let v=data.vms.find(x=>x.id===id);if(v?.installed&&guestReady74(v)&&family90(v.os)==='windows'){let out=powershellRC5(v,$('guestCmd74').value);if(out!==null){$('guestOut74').textContent=out;return}}return shellRC5base(id)};
 const runRC6old=guestRun74;guestRun74=function(id){let v=data.vms.find(x=>x.id===id);if(v?.installed&&guestReady74(v)&&family90(v.os)==='ubuntu'){let q=$('guestCmd74').value.trim(),g=os75(v),before=JSON.stringify(g),out=linuxShellRC6(g,q);if(out!==null){if(before!==JSON.stringify(g))save();$('guestOut74').textContent=out||'(completed)';return}}return runRC6old(id)};
 const shellRC6old=guestShell74;guestShell74=function(id){shellRC6old(id);let v=data.vms.find(x=>x.id===id);if(v?.installed&&family90(v.os)==='ubuntu')$('guestOut74').textContent='Ubuntu training shell (root simulation). Type help.'};
 
