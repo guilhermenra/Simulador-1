@@ -1050,4 +1050,29 @@ const lunRC3old=lunsView05;lunsView05=function(){return lunRC3old()+'<h2>LUN lif
 function storageHealthRC3(){form03('Storage connectivity · ESXi',table(['Datastore','Host','Capacity GB','Consumed GB','Access'],stores.flatMap(s=>hosts.map(h=>row([esc(s),esc(h),cap05(s),diskUsage(s),esc(access05(h,s).reason)]))))+'<p>Capacity and connectivity are simulated; no real storage commands are executed.</p>','closeModal()','Close')}
 const storageMoveRC3old=storage613;storage613=function(id){migrateRC24(id);if(draftRC24?.id===id){draftRC24.type=1;draftRC24.step=1;showRC24()}};
 const renderRC3=render;render=function(){renderRC3();let h=document.querySelector('header');if(h){h.innerHTML=h.innerHTML.replace(/1[.]0-RC2[.]4/g,'1.0-RC3-preview');h.insertAdjacentHTML('beforeend',btn('Storage connectivity','storageHealthRC3()'))}};render();
+
+/* RC6 incremental: per-VM Linux filesystem, shell and service lifecycle.
+ * Additive state under os75; existing guest commands remain available.
+ * No host shell execution. Limited single-token paths and root-only lab shell.
+ */
+function linuxShellRC6(g,q){
+ const a=q.trim().split(/\s+/), cmd=a[0], fs=g.fsRC6||(g.fsRC6={cwd:'/',nodes:[{path:'/',type:'dir',mode:'755'},{path:'/home',type:'dir',mode:'755'},{path:'/etc',type:'dir',mode:'755'},{path:'/tmp',type:'dir',mode:'777'}]});
+ const path=p=>{if(!p||!/^[a-zA-Z0-9_./-]+$/.test(p))return null;let parts=[];for(const x of (p.startsWith('/')?p:fs.cwd+'/'+p).split('/')){if(x==='..')parts.pop();else if(x&&x!=='.')parts.push(x)}return '/'+parts.join('/')};
+ const node=p=>fs.nodes.find(n=>n.path===p), parent=p=>p.slice(0,p.lastIndexOf('/'))||'/';
+ const p=path(a[1]);
+ if(cmd==='pwd')return fs.cwd;
+ if(cmd==='help')return 'pwd, ls [-l] [path], cd, mkdir, touch, cat, chmod, useradd, id, systemctl status/start/stop/restart ssh';
+ if(cmd==='ls'){let long=a[1]==='-l', t=path(a[long?2:1]||fs.cwd),n=node(t);if(!n)return 'No such file or directory';let list=n.type==='dir'?fs.nodes.filter(x=>x.path!==t&&parent(x.path)===t):[n];return list.map(x=>(long?x.type+' '+x.mode+' root ': '')+(x.path.split('/').pop()||'/')).join('\n')}
+ if(cmd==='cd'){let t=path(a[1]||'/');if(node(t)?.type!=='dir')return 'Not a directory';fs.cwd=t;return ''}
+ if(cmd==='mkdir'||cmd==='touch'){if(!p||node(parent(p))?.type!=='dir')return 'Invalid path or missing parent';if(node(p))return cmd==='touch'&&node(p).type==='file'?'':'Already exists';fs.nodes.push({path:p,type:cmd==='mkdir'?'dir':'file',mode:cmd==='mkdir'?'755':'644',content:''});return ''}
+ if(cmd==='cat'){if(p==='/etc/passwd')return ['root',...g.users].filter((x,i,l)=>l.indexOf(x)===i).join('\n');return node(p)?.type==='file'?node(p).content:'Not a regular file'}
+ if(cmd==='chmod'){let n=node(path(a[2]));if(!n||!/^[0-7]{3}$/.test(a[1]||''))return 'Invalid mode or path';n.mode=a[1];return ''}
+ if(cmd==='useradd'){let u=a[1];if(!/^[a-z_][a-z0-9_-]{0,31}$/.test(u||'')||u==='root'||g.users.includes(u))return 'Invalid or duplicate user';g.users.push(u);return ''}
+ if(cmd==='id')return a[1]&&a[1]!=='root'&&!g.users.includes(a[1])?'No such user':a[1]||'root (simulated)';
+ if(cmd==='systemctl'&&a[2]==='ssh'){if(a[1]==='status')return g.services.SSH?'active (running)':'inactive (dead)';if(['start','stop','restart'].includes(a[1])){g.services.SSH=a[1]!=='stop';return ''}}
+ return null;
+}
+const runRC6old=guestRun74;guestRun74=function(id){let v=data.vms.find(x=>x.id===id);if(v?.installed&&guestReady74(v)&&family90(v.os)==='ubuntu'){let q=$('guestCmd74').value.trim(),g=os75(v),before=JSON.stringify(g),out=linuxShellRC6(g,q);if(out!==null){if(before!==JSON.stringify(g))save();$('guestOut74').textContent=out||'(completed)';return}}return runRC6old(id)};
+const shellRC6old=guestShell74;guestShell74=function(id){shellRC6old(id);let v=data.vms.find(x=>x.id===id);if(v?.installed&&family90(v.os)==='ubuntu')$('guestOut74').textContent='Ubuntu training shell (root simulation). Type help.'};
+
 </script></body></html>
