@@ -1060,6 +1060,19 @@ function linuxShellRC6(g,q){
  const path=p=>{if(!p||!/^[a-zA-Z0-9_./-]+$/.test(p))return null;let parts=[];for(const x of (p.startsWith('/')?p:fs.cwd+'/'+p).split('/')){if(x==='..')parts.pop();else if(x&&x!=='.')parts.push(x)}return '/'+parts.join('/')};
  const node=p=>fs.nodes.find(n=>n.path===p), parent=p=>p.slice(0,p.lastIndexOf('/'))||'/';
  const p=path(a[1]);
+ // Stable per-VM IDs; retain retired IDs to avoid accidental ownership reuse.
+ const names=()=>['root',...g.users].filter((x,i,l)=>l.indexOf(x)===i);
+ const uidOf=u=>{
+  if(u==='root')return 0;
+  fs.uidRC6=fs.uidRC6||[];
+  for(const name of names().slice(1)){
+   if(!fs.uidRC6.some(x=>x.name===name&&x.active)){
+    const uid=Math.max(999,...fs.uidRC6.map(x=>x.uid))+1;
+    fs.uidRC6.push({name,uid,active:true});
+   }
+  }
+  return fs.uidRC6.find(x=>x.name===u&&x.active)?.uid;
+ };
  if(cmd==='whoami')return 'root';
  if(cmd==='systemctl'&&['enable','disable','is-enabled','is-active'].includes(a[1])&&['ssh','ssh.service'].includes(a[2])){
   if(a[1]==='is-active')return g.services.SSH?'active':'inactive';
@@ -1069,7 +1082,7 @@ function linuxShellRC6(g,q){
  if(cmd==='systemctl'&&a[2]==='ssh.service')return linuxShellRC6(g,'systemctl '+a[1]+' ssh');
  if(cmd==='getent'&&a[1]==='passwd'){
   const names=['root',...g.users].filter((x,i,l)=>l.indexOf(x)===i);
-  return names.filter(u=>!a[2]||u===a[2]).map(u=>{const uid=u==='root'?0:1000+names.indexOf(u)-1;return u+':x:'+uid+':'+uid+'::'+(u==='root'?'/root':'/home/'+u)+':/bin/bash'}).join('\n')||'No such user';
+  return names.filter(u=>!a[2]||u===a[2]).map(u=>{const uid=uidOf(u);return u+':x:'+uid+':'+uid+'::'+(u==='root'?'/root':'/home/'+u)+':/bin/bash'}).join('\n')||'No such user';
  }
  if(cmd==='stat'){let n=node(p);return n?'File: '+n.path+'\nType: '+n.type+'\nAccess: '+n.mode:'No such file or directory'}
  if(cmd==='rmdir'||cmd==='rm'){let n=node(p);if(!n||p==='/')return 'Invalid path';if(cmd==='rm'&&n.type!=='file')return 'Is a directory';if(cmd==='rmdir'&&(n.type!=='dir'||fs.nodes.some(x=>x.path!==p&&parent(x.path)===p)))return 'Not an empty directory';if(fs.cwd===p||fs.cwd.startsWith(p+'/'))return 'Directory is in use';fs.nodes=fs.nodes.filter(x=>x.path!==p);return ''}
@@ -1080,11 +1093,11 @@ function linuxShellRC6(g,q){
  if(cmd==='ls'){let long=a[1]==='-l', t=path(a[long?2:1]||fs.cwd),n=node(t);if(!n)return 'No such file or directory';let list=n.type==='dir'?fs.nodes.filter(x=>x.path!==t&&parent(x.path)===t):[n];return list.map(x=>(long?x.type+' '+x.mode+' root ': '')+(x.path.split('/').pop()||'/')).join('\n')}
  if(cmd==='cd'){let t=path(a[1]||'/');if(node(t)?.type!=='dir')return 'Not a directory';fs.cwd=t;return ''}
  if(cmd==='mkdir'||cmd==='touch'){if(!p||node(parent(p))?.type!=='dir')return 'Invalid path or missing parent';if(node(p))return cmd==='touch'&&node(p).type==='file'?'':'Already exists';fs.nodes.push({path:p,type:cmd==='mkdir'?'dir':'file',mode:cmd==='mkdir'?'755':'644',content:''});return ''}
- if(cmd==='cat'){if(p==='/etc/passwd')return ['root',...g.users].filter((x,i,l)=>l.indexOf(x)===i).join('\n');return node(p)?.type==='file'?node(p).content:'Not a regular file'}
+ if(cmd==='cat'){if(p==='/etc/passwd')return linuxShellRC6(g,'getent passwd');return node(p)?.type==='file'?node(p).content:'Not a regular file'}
  if(cmd==='chmod'){let n=node(path(a[2]));if(!n||!/^[0-7]{3}$/.test(a[1]||''))return 'Invalid mode or path';n.mode=a[1];return ''}
- if(cmd==='useradd'){let u=a[1];if(!/^[a-z_][a-z0-9_-]{0,31}$/.test(u||'')||u==='root'||g.users.includes(u))return 'Invalid or duplicate user';g.users.push(u);return ''}
- if(cmd==='id'){let u=a[1]||'root',names=['root',...g.users].filter((x,i,l)=>l.indexOf(x)===i),i=names.indexOf(u);if(i<0)return 'No such user';let uid=i===0?0:999+i;return 'uid='+uid+'('+u+') gid='+uid+'('+u+') groups='+uid+'('+u+')';}
- if(cmd==='userdel'){let u=a[1];if(!u||u==='root'||!g.users.includes(u))return 'Invalid or unknown user';g.users=g.users.filter(x=>x!==u);return '';}
+ if(cmd==='useradd'){let u=a[1];if(!/^[a-z_][a-z0-9_-]{0,31}$/.test(u||'')||u==='root'||g.users.includes(u))return 'Invalid or duplicate user';g.users.push(u);uidOf(u);return ''}
+ if(cmd==='id'){let u=a[1]||'root',names=['root',...g.users].filter((x,i,l)=>l.indexOf(x)===i),i=names.indexOf(u);if(i<0)return 'No such user';let uid=uidOf(u);return 'uid='+uid+'('+u+') gid='+uid+'('+u+') groups='+uid+'('+u+')';}
+ if(cmd==='userdel'){let u=a[1];if(!u||u==='root'||!g.users.includes(u))return 'Invalid or unknown user';uidOf(u);fs.uidRC6.find(x=>x.name===u&&x.active).active=false;g.users=g.users.filter(x=>x!==u);return '';}
  if(cmd==='groups'){let u=a[1]||'root';return u==='root'||g.users.includes(u)?u+' : '+u:'No such user';}
  if(cmd==='systemctl'&&a[2]==='ssh'){if(a[1]==='status')return g.services.SSH?'active (running)':'inactive (dead)';if(['start','stop','restart'].includes(a[1])){g.services.SSH=a[1]!=='stop';return ''}}
  return null;
