@@ -1298,4 +1298,36 @@ const finishRC84base=finishRC81;
 finishRC81=function(v,restore){return v?.incidentRC81?.kind==='firewall'?repairFirewallRC84(v,restore,restore||!!(v.installed&&guestReady74(v)&&networkState(v).ok)):finishRC84base(v,restore)};
 const diagnoseRC84base=diagnoseRC8;
 diagnoseRC8=function(v,api){const out=diagnoseRC84base(v,api);if(v.installed&&v.firewall93?.enabled)for(const p of v.listeners93||[]){const ok=firewallCandidatesRC84(v).includes(p);out.push({check:'Inbound TCP '+p,ok,detail:ok?'Listener permitted by local firewall':'Listener blocked or no inbound allow rule'})}return out};
+
+/* RC8.5: additional Ubuntu service lifecycle, isolated per guest.
+ * SSH retains its existing state and integration. Other units are local simulations.
+ */
+function extraUnitsRC85(g,q){
+ const a=q.trim().split(/\s+/);
+ if(a[0]!=='systemctl')return null;
+ const names=['cron','rsyslog','systemd-timesyncd'];
+ const unit=(a[2]||'').replace(/\.service$/,'');
+ const units=g.unitsRC85||{};
+ const read=n=>units[n]||{active:true,enabled:true};
+ if(a[1]==='list-units'&&a.length===2)return ['ssh.service '+(g.services.SSH?'active':'inactive'),...names.map(n=>n+'.service '+(read(n).active?'active':'inactive'))].join('\n');
+ if(!names.includes(unit))return null;
+ if(a.length!==3)return 'Usage: systemctl ACTION UNIT';
+ const op=a[1],v=read(unit);
+ if(op==='status')return unit+'.service: '+(v.active?'active (running)':'inactive (dead)');
+ if(op==='is-active')return v.active?'active':'inactive';
+ if(op==='is-enabled')return v.enabled?'enabled':'disabled';
+ if(!['start','stop','restart','enable','disable'].includes(op))return 'Unsupported service action';
+ if((g.fsRC6?.sessionRC61||'root')!=='root')return 'Permission denied';
+ g.unitsRC85=g.unitsRC85||{};
+ g.unitsRC85[unit]={...v};
+ if(['start','stop','restart'].includes(op))g.unitsRC85[unit].active=op!=='stop';
+ else g.unitsRC85[unit].enabled=op==='enable';
+ return '';
+}
+const linuxRC85base=linuxShellRC6;
+linuxShellRC6=function(g,q){
+ if(q.trim()==='help')return linuxRC85base(g,q)+', systemctl list-units; additional units: cron, rsyslog, systemd-timesyncd';
+ const out=extraUnitsRC85(g,q);
+ return out===null?linuxRC85base(g,q):out;
+};
 </script></body></html>
