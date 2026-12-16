@@ -1138,8 +1138,8 @@ linuxShellRC6=function(g,q){
  const a=q.trim().split(/\s+/),c=a[0];
  if(!g.fsRC6)linuxRootRC61(g,'pwd');
  const fs=g.fsRC6, user=fs.sessionRC61||'root';
- if(c==='su'){let target=a[1];if(user!=='root')return 'Permission denied: return to root with exit';if(target!=='root'&&!g.users.includes(target))return 'Unknown user';linuxRootRC61(g,'id '+target);fs.sessionRC61=target;return 'Session: '+target}
- if(c==='exit'){fs.sessionRC61='root';return 'Session: root'}
+ if(c==='su'){let target=a[1];if(user!=='root')return 'Permission denied: return to root with exit';if(target!=='root'&&!g.users.includes(target))return 'Unknown user';linuxRootRC61(g,'id '+target);if(target!=='root'){fs.rootCwdRC62=fs.cwd;const home='/home/'+target;fs.cwd=fs.nodes.some(n=>n.path===home&&n.type==='dir')?home:'/'}fs.sessionRC61=target;return 'Session: '+target}
+ if(c==='exit'){fs.sessionRC61='root';if(fs.rootCwdRC62){fs.cwd=fs.nodes.some(n=>n.path===fs.rootCwdRC62&&n.type==='dir')?fs.rootCwdRC62:'/';delete fs.rootCwdRC62}return 'Session: root'}
  if(c==='whoami')return user;
  if(['id','groups'].includes(c)&&!a[1])return linuxRootRC61(g,c+' '+user);
  if(c==='help')return linuxRootRC61(g,q)+', su USER, exit';
