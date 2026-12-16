@@ -1330,4 +1330,28 @@ linuxShellRC6=function(g,q){
  const out=extraUnitsRC85(g,q);
  return out===null?linuxRC85base(g,q):out;
 };
+
+/* RC8.6: derive local Ubuntu unit diagnostics and alarms from the same persisted state. */
+function ubuntuUnitChecksRC86(v,available){
+ if(!v.installed||family90(v.os)!=='ubuntu'||!v.os75)return [];
+ return ['cron','rsyslog','systemd-timesyncd'].map(name=>{
+  const unit=v.os75.unitsRC85?.[name]||{active:true,enabled:true};
+  return {name,active:!!unit.active,enabled:!!unit.enabled,ok:!!(available&&unit.active)};
+ });
+}
+const diagnoseRC86base=diagnoseRC8;
+diagnoseRC8=function(v,api){
+ const out=diagnoseRC86base(v,api);
+ for(const u of ubuntuUnitChecksRC86(v,v.on&&api.host(v)&&api.storage(v).ok))
+  out.push({check:u.name,ok:u.ok,detail:(u.active?'Configured running':'Stopped')+'; '+(u.enabled?'enabled':'disabled')+' at boot'});
+ return out;
+};
+const collectRC86base=collectRC7;
+collectRC7=function(vms,hostNames,storeNames,api){
+ const alarms=collectRC86base(vms,hostNames,storeNames,api);
+ for(const v of vms)if(v.on&&api.hostOnline(v.host)&&api.storage(v))
+  for(const u of ubuntuUnitChecksRC86(v,true))if(u.enabled&&!u.active)
+   alarms.push({severity:'Warning',object:v.name,message:'Ubuntu service stopped: '+u.name});
+ return alarms;
+};
 </script></body></html>
