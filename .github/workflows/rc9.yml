@@ -60,7 +60,29 @@ jobs:
               await page.locator('main').waitFor({state:'visible'});
               assert.match(await page.title(), /Infrastructure Lab/);
               assert.ok(await page.locator('button:visible').count() > 0);
+              // Exercise real UI navigation and verify a saved task survives reload.
+              const monitoring = page.getByRole('button', {name:'Infrastructure monitoring', exact:true});
+              await monitoring.click();
+              await page.locator('dialog[open]').waitFor({state:'visible'});
+              await page.keyboard.press('Escape');
+              const troubleshooting = page.getByRole('button', {name:'Troubleshooting', exact:true});
+              await troubleshooting.click();
+              await page.locator('dialog[open]').waitFor({state:'visible'});
+              await page.keyboard.press('Escape');
+              const before = await page.evaluate(() => {
+                const v = data.vms.find(v => v.id === 1);
+                const previous = v.on;
+                task('RC9 browser persistence probe', v.name);
+                return {previous, name:v.name};
+              });
               await page.reload();
+              await page.locator('main').waitFor({state:'visible'});
+              const persisted = await page.evaluate(() => ({
+                on:data.vms.find(v=>v.id===1).on,
+                task:data.tasks.some(t=>t.name==='RC9 browser persistence probe')
+              }));
+              assert.equal(persisted.on, before.previous);
+              assert.equal(persisted.task, true);
               await page.locator('main').waitFor({state:'visible'});
               assert.deepEqual(errors, []);
             } finally { await browser.close(); }
