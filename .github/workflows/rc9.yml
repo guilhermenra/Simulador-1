@@ -75,13 +75,19 @@ jobs:
                 task('RC9 browser persistence probe', v.name);
                 return {previous, name:v.name};
               });
+              // Mutate the actual VM state, not only the task history.
+              await page.evaluate(() => power(1));
+              assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).on), !before.previous);
               await page.reload();
               await page.locator('main').waitFor({state:'visible'});
               const persisted = await page.evaluate(() => ({
                 on:data.vms.find(v=>v.id===1).on,
                 task:data.tasks.some(t=>t.name==='RC9 browser persistence probe')
               }));
-              assert.equal(persisted.on, before.previous);
+              assert.equal(persisted.on, !before.previous);
+              await page.evaluate(() => power(1));
+              await page.reload();
+              assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).on), before.previous);
               assert.equal(persisted.task, true);
               await page.locator('main').waitFor({state:'visible'});
               assert.deepEqual(errors, []);
