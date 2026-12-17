@@ -20,3 +20,49 @@ jobs:
           find js -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
       - name: Run regression tests
         run: node --test tests/*.test.cjs
+      - name: Check inline application syntax
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          if (!scripts.some(s => !/\bsrc\s*=/.test(s[1]))) throw Error('Missing inline application');
+          for (const [i, s] of scripts.entries()) {
+            if (!/\bsrc\s*=/.test(s[1])) new vm.Script(s[2], {filename: 'index-inline-' + i + '.js'});
+          }
+          NODE
+      - name: Install browser test runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rc9-browser" --no-save --no-package-lock playwright@1.51.1
+          "$RUNNER_TEMP/rc9-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser startup and reload smoke test
+        env:
+          NODE_PATH: ${{ runner.temp }}/rc9-browser/node_modules
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/rc9-http.log 2>&1 &
+          node - <<'NODE'
+          const assert = require('node:assert/strict');
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            try {
+              const page = await browser.newPage();
+              const errors = [];
+              page.on('pageerror', e => errors.push(e.message));
+              page.on('response', r => { if (r.status() >= 400 && r.url().includes('127.0.0.1:8765')) errors.push(r.status() + ' ' + r.url()); });
+              const url = 'http://127.0.0.1:8765/index.html';
+              for (let i=0;i<30;i++) {
+                try { if ((await fetch(url)).ok) break; } catch {}
+                await new Promise(r=>setTimeout(r,200));
+              }
+              await page.goto(url);
+              await page.locator('main').waitFor({state:'visible'});
+              assert.match(await page.title(), /Infrastructure Lab/);
+              assert.ok(await page.locator('button:visible').count() > 0);
+              await page.reload();
+              await page.locator('main').waitFor({state:'visible'});
+              assert.deepEqual(errors, []);
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          NODE
