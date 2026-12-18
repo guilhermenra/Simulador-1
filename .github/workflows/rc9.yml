@@ -217,6 +217,7 @@ jobs:
 
               // RC9.15: exercise both guest installers with isolated VM and media metadata.
               const guestBackup = await page.evaluate(() => LabBackup.encode(data));
+              const originalInstalled = await page.evaluate(id=>data.vms.find(v=>v.id===id).installed,created.id);
               for (const [os,iso,fs] of [['Windows Server 2022','Windows Server 2022.iso','NTFS'],['Ubuntu 24.04','Ubuntu 24.04.iso','ext4']]) {
                 await page.evaluate(({id,os,iso}) => {
                   const v=data.vms.find(v=>v.id===id);
@@ -256,7 +257,8 @@ jobs:
               }
               await page.evaluate(raw=>restoreState81(raw),guestBackup);
               await page.reload();
-              assert.equal(await page.evaluate(id=>data.vms.find(v=>v.id===id).installed,created.id),false);
+              // Fresh VMs may omit installed entirely; preserve the exact original value.
+              assert.equal(await page.evaluate(id=>data.vms.find(v=>v.id===id).installed,created.id),originalInstalled);
 
               // Backup round trip and rejection must preserve the current inventory.
               const backup = await page.evaluate(() => LabBackup.encode(data));
