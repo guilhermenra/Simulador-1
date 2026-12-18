@@ -163,6 +163,58 @@ jobs:
               assert.equal(clean.cpu,3);
               assert.equal(clean.ram,6);
 
+              // RC9.14: isolated storage fixture exercises actual discovery, mounting and path logic.
+              const storage = await page.evaluate(() => {
+                const h=hosts[0], c=a05(0), cfg=cfg03(h), n=na05();
+                const pg=data.nets.find(p=>pg03(h,p.name)&&link03(h,pg03(h,p.name)).ok);
+                if(!pg) throw Error('No reachable port group for storage fixture');
+                const saved=LabBackup.encode(data);
+                try {
+                  Object.assign(c,{power:true,initialized:true,nodes:[true,true]});
+                  cfg.vmks.push({name:'vmkRC9',service:'None',ip:'198.51.100.10',prefix:24,pg:pg.name});
+                  const results=[];
+                  for(const protocol of ['NFS','iSCSI']){
+                    const id='rc9-'+protocol, key=protocol==='NFS'?'nfs:'+id:'lun:'+id;
+                    c.svms.push({id,name:id,protocol});
+                    c.lifs.push({id:id+'-lif',name:id+'-lif',svm:id,protocol,ip:'198.51.100.20',prefix:24,vlan:pg03(h,pg.name).vlan,node:0,up:true});
+                    const v={id,name:id,svm:id,protocol,size:100,allowed:[h],dp:false};
+                    c.vols.push(v);
+                    if(protocol==='iSCSI'){
+                      c.groups.push({id,svm:id,hosts:[h]});
+                      c.luns.push({id,name:id,vol:id,size:50,group:id});
+                      n.iscsi[h]=true;
+                    }
+                    const before=mountCore05(h,key,'DS-'+id);
+                    rescanCore05(h);
+                    const discovered=n.scan[h].includes(key);
+                    const mounted=mountCore05(h,key,'DS-'+id);
+                    const accessible=access05(h,'DS-'+id).ok;
+                    const capacity=cap05('DS-'+id);
+                    fabric612().hosts[h]=[false,false];
+                    const failed=!access05(h,'DS-'+id).ok;
+                    fabric612().hosts[h]=[true,true];
+                    const recovered=access05(h,'DS-'+id).ok;
+                    const snapshot=snapshot615(c,v,id+'-snap');
+                    const duplicate=snapshot615(c,v,id+'-snap');
+                    results.push({protocol,before:!!before,discovered,mounted,accessible,capacity,failed,recovered,snapshot,duplicate});
+                  }
+                  return results;
+                } finally { restoreState81(saved); }
+              });
+              for(const s of storage){
+                assert.equal(s.before,true);
+                assert.equal(s.discovered,true);
+                assert.equal(s.mounted,'');
+                assert.equal(s.accessible,true);
+                assert.equal(s.capacity,s.protocol==='NFS'?100:50);
+                assert.equal(s.failed,true);
+                assert.equal(s.recovered,true);
+                assert.equal(s.snapshot,true);
+                assert.equal(s.duplicate,false);
+              }
+              await page.reload();
+              assert.equal(await page.evaluate(()=>na05().datastores.some(d=>d.name.startsWith('DS-rc9-'))),false);
+
               // Backup round trip and rejection must preserve the current inventory.
               const backup = await page.evaluate(() => LabBackup.encode(data));
               const original = await page.evaluate(() => data.vms.find(v=>v.id===1).on);
