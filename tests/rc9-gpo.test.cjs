@@ -1,0 +1,20 @@
+// RC9.16.6: exercise actual GPO declarations and domain-leave cleanup.
+const test=require('node:test'), assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const ctx=vm.createContext({});
+for(const name of ['policyNameRC916','policyAddRC916','policyResultRC916','leave91']){
+ const start=html.indexOf('function '+name+'(');
+ assert.ok(start>=0,name);
+ const end=name==='policyResultRC916'?html.indexOf('\n}',start)+2:html.indexOf('\n',start);
+ vm.runInContext(html.slice(start,end),ctx);
+}
+const g=(name,ou,extra={})=>({name,ou,enabled:true,order:1,firewall:'Not configured',...extra});
+const fixture=()=>({ous:[{name:'Parent'},{name:'Child',parent:'Parent'}],gpos:[g('Domain','(Domain)'),g('Parent','Parent'),g('Child','Child')]});
+const names=(p,groups=[])=>Array.from(ctx.policyResultRC916(p,'Child',groups),x=>x.name);
+test('GPO hierarchy and persistence',()=>{const p=fixture();assert.deepEqual(names(p),['Domain','Parent','Child']);assert.deepEqual(names(JSON.parse(JSON.stringify(p))),names(p));});
+test('block inheritance and enforced domain policy',()=>{const p=fixture();p.ous[1].block=true;assert.deepEqual(names(p),['Child']);p.gpos[0].enforced=true;assert.deepEqual(names(p),['Child','Domain']);});
+test('link order, disabled links and security filtering',()=>{const p=fixture();p.gpos.push(g('Low','Child',{order:2}),g('Restricted','Child',{securityGroups:['IT']}),g('Disabled','Child',{enabled:false}));assert.deepEqual(names(p),['Domain','Parent','Low','Child']);assert.ok(names(p,['IT']).includes('Restricted'));});
+test('multiple links deduplicate at highest precedence',()=>{const p=fixture();p.gpos[0].extraLinks=[{ou:'Child',enabled:true,order:1}];assert.deepEqual(names(p),['Parent','Domain','Child']);});
+test('OU validation and reserved Computers container',()=>{const p=fixture();assert.equal(ctx.policyAddRC916(p,'ous','computers'),false);assert.equal(ctx.policyAddRC916(p,'ous','parent'),false);assert.equal(ctx.policyAddRC916(p,'ous','New OU'),true);assert.equal(ctx.policyAddRC916(p,'invalid','X'),false);});
+test('leaving domain clears OU, applied policy and group membership',()=>{const v={id:7,installed:true,os75:{member91:'lab.local',ouRC916:'Child',appliedRC916:{names:['Child']}}};const group={computers:[7,8],members:['alice']};Object.assign(ctx,{data:{vms:[v]},guestReady74:()=>true,confirm:()=>true,dc91:()=>({}),groups91:()=>[group],task:()=>{},membership91:()=>{}});ctx.leave91(7);assert.deepEqual(v.os75,{});assert.deepEqual(group.computers,[8]);assert.deepEqual(group.members,['alice']);});
