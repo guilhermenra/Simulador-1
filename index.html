@@ -830,7 +830,7 @@ function membership91(id){let v=data.vms.find(x=>x.id===id);if(!v?.installed||!g
 function join91(id){let v=data.vms.find(x=>x.id===id),name=$('domain91').value;if(!v?.installed||family90(v.os)!=='windows'||v.os75?.member91)return err03('Windows workgroup guest required');let e=joinError91(guestFacts91(v),guestFacts91(dc91(name)));if(e)return err03(e);os75(v).member91=name;task('Join simulated domain',v.name);membership91(id)}
 function leave91(id){let v=data.vms.find(x=>x.id===id);if(!v?.installed||!guestReady74(v)||!v.os75?.member91)return err03('Domain member unavailable');if(!confirm('Leave the simulated domain?'))return;delete v.os75.member91;task('Leave simulated domain',v.name);membership91(id)}
 function groups91(v){let d=domain80(v);return d.groups91||(d.groups91=[])}
-function adGroups91(id){let v=data.vms.find(x=>x.id===id);if(!v?.installed||!guestReady74(v)||!v.os75?.domain80?.name)return alert('Promote this server to a domain controller first');let groups=groups91(v),d=domain80(v);form03('Active Directory Users and Computers · Groups',btn('New security group','groupForm91('+id+')')+table(['Group','Members','Action'],groups.map((g,i)=>row([esc(g.name),esc(g.members.join(', ')||'—'),d.users.length?btn('Add member','groupMember91('+id+','+i+')'):'Create a domain user first']))),'closeModal()','Close')}
+function adGroups91(id){let v=data.vms.find(x=>x.id===id);if(!v?.installed||!guestReady74(v)||!v.os75?.domain80?.name)return alert('Promote this server to a domain controller first');let groups=groups91(v),d=domain80(v);form03('Active Directory Users and Computers · Groups',btn('New security group','groupForm91('+id+')')+table(['Group','Members','Action'],groups.map((g,i)=>row([esc(g.name),esc(g.members.join(', ')||'—'),(d.users.length?btn('Add member','groupMember91('+id+','+i+')'):'')+btn('Computers','computerGroupRC916('+id+','+i+')')]))),'closeModal()','Close')}
 function groupForm91(id){form03('New simulated security group',inp03('Group name','group91','IT-Admins'),'groupSave91('+id+')')}
 function groupSave91(id){let v=data.vms.find(x=>x.id===id),n=$('group91').value.trim();if(!v?.installed||!guestReady74(v)||!v.os75?.domain80?.name||!validName05(n)||groups91(v).some(g=>g.name.toLowerCase()===n.toLowerCase()))return err03('Active domain and unique group name required');groups91(v).push({name:n,members:[]});task('Create AD security group',v.name);adGroups91(id)}
 function groupMember91(id,i){let v=data.vms.find(x=>x.id===id);if(!v?.installed||!guestReady74(v)||!v.os75?.domain80?.name)return;let g=groups91(v)[i],a=domain80(v).users.filter(u=>!g.members.includes(u));if(!a.length)return alert('No remaining domain users');form03('Add group member',sel03('Domain user','member91',a,a[0]),'memberSave91('+id+','+i+')')}
@@ -1359,19 +1359,20 @@ collectRC7=function(vms,hostNames,storeNames,api){
 function policyRC916(dc){const d=domain80(dc);return d.policyRC916||(d.policyRC916={ous:[],gpos:[]})}
 function policyNameRC916(n){return /^[a-zA-Z0-9][a-zA-Z0-9 _-]{0,63}$/.test(n)}
 function policyAddRC916(p,kind,n){if(!policyNameRC916(n)||p[kind].some(x=>x.name.toLowerCase()===n.toLowerCase()))return false;p[kind].push(kind==='ous'?{name:n}:{name:n,ou:null,enabled:true,firewall:'Not configured'});return true}
-function policyResultRC916(p,ou){
+function policyResultRC916(p,ou,computerGroups=[]){
+ const eligible=g=>!g.securityGroups?.length||g.securityGroups.some(n=>computerGroups.includes(n));
  const chain=[],seen=new Set();let cursor=ou;
  while(cursor&&cursor!=='(Domain)'&&!seen.has(cursor)){const node=p.ous.find(o=>o.name===cursor);if(!node)break;seen.add(cursor);chain.unshift(node);cursor=node.parent}
  const levels=['(Domain)',...chain.map(o=>o.name)],normal=[],forced=[];
  for(const level of levels){if(chain.find(o=>o.name===level)?.block)normal.length=0;
- const links=p.gpos.flatMap(g=>[g,...(g.extraLinks||[]).map(l=>({...g,...l}))]).filter(g=>g.enabled&&g.ou===level).map((g,i)=>({g,i})).sort((a,b)=>(Number(b.g.order)||1)-(Number(a.g.order)||1)||a.i-b.i).map(x=>x.g);
+ const links=p.gpos.flatMap(g=>[g,...(g.extraLinks||[]).map(l=>({...g,...l}))]).filter(g=>g.enabled&&g.ou===level&&eligible(g)).map((g,i)=>({g,i})).sort((a,b)=>(Number(b.g.order)||1)-(Number(a.g.order)||1)||a.i-b.i).map(x=>x.g);
  normal.push(...links.filter(g=>!g.enforced));forced.unshift(...links.filter(g=>g.enforced))}
  const all=[...normal,...forced];return all.filter((g,i)=>all.findLastIndex(x=>x.name===g.name)===i)
 }
 function gpmRC916(id){
  const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return alert('Domain controller unavailable');
  const p=policyRC916(dc),members=data.vms.filter(v=>v.os75?.member91===domain80(dc).name);
- form03('Group Policy Management · '+domain80(dc).name,'<p>Computer policies · domain and OU inheritance</p>'+inp03('Name','policyName916','')+btn('New OU','addPolicyRC916('+id+',true)')+btn('New GPO','addPolicyRC916('+id+',false)')+'<h3>Organizational Units</h3>'+table(['OU','Parent','Inheritance','Edit'],p.ous.map((o,i)=>row([esc(o.name),esc(o.parent||'(Domain)'),o.block?'Blocked':'Inherited',btn('Edit','editOURC916('+id+','+i+')')])))+'<h3>Group Policy Objects</h3>'+table(['Name','Linked OU','State','Firewall','Edit'],p.gpos.map((g,i)=>row([esc(g.name),esc(g.ou||'Not linked'),g.enabled?'Enabled':'Disabled',esc(g.firewall),btn('Edit','editPolicyRC916('+id+','+i+')')+btn('Links','extraLinksRC916('+id+','+i+')')])))+'<h3>Computers</h3>'+table(['Computer','OU','Move'],members.map(v=>row([esc(v.name),esc(v.os75.ouRC916||'Computers'),btn('Move','movePolicyRC916('+id+','+v.id+')')]))),'closeModal()','Close');
+ form03('Group Policy Management · '+domain80(dc).name,'<p>Computer policies · domain and OU inheritance</p>'+inp03('Name','policyName916','')+btn('New OU','addPolicyRC916('+id+',true)')+btn('New GPO','addPolicyRC916('+id+',false)')+'<h3>Organizational Units</h3>'+table(['OU','Parent','Inheritance','Edit'],p.ous.map((o,i)=>row([esc(o.name),esc(o.parent||'(Domain)'),o.block?'Blocked':'Inherited',btn('Edit','editOURC916('+id+','+i+')')])))+'<h3>Group Policy Objects</h3>'+table(['Name','Linked OU','State','Firewall','Edit'],p.gpos.map((g,i)=>row([esc(g.name),esc(g.ou||'Not linked'),g.enabled?'Enabled':'Disabled',esc(g.firewall),btn('Edit','editPolicyRC916('+id+','+i+')')+btn('Links','extraLinksRC916('+id+','+i+')')+btn('Security filtering','securityRC916('+id+','+i+')')])))+'<h3>Computers</h3>'+table(['Computer','OU','Move'],members.map(v=>row([esc(v.name),esc(v.os75.ouRC916||'Computers'),btn('Move','movePolicyRC916('+id+','+v.id+')')]))),'closeModal()','Close');
 }
 function addPolicyRC916(id,ou){const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return; if(!policyAddRC916(policyRC916(dc),ou?'ous':'gpos',$('policyName916').value.trim()))return err03('Invalid or duplicate name');save();gpmRC916(id)}
 function editPolicyRC916(id,i){const dc=data.vms.find(x=>x.id===id),p=policyRC916(dc),g=p.gpos[i];if(!g)return;form03('Edit Group Policy Object · '+g.name,sel03('Link to OU','policyOU916',['Not linked','(Domain)',...p.ous.map(o=>o.name)],g.ou||'Not linked')+sel03('Link state','policyEnabled916',['Enabled','Disabled'],g.enabled?'Enabled':'Disabled')+sel03('Enforced','policyEnforced916',['No','Yes'],g.enforced?'Yes':'No')+inp03('Link order (1 = highest)','policyOrder916',String(g.order||1))+sel03('Computer firewall','policyFirewall916',['Not configured','Enabled','Disabled'],g.firewall),'savePolicyRC916('+id+','+i+')')}
@@ -1397,5 +1398,28 @@ function saveOURC916(id,i){const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.do
 function movePolicyRC916(id,vid){const dc=data.vms.find(x=>x.id===id),v=data.vms.find(x=>x.id===vid);if(!dc?.os75?.domain80?.name||v?.os75?.member91!==domain80(dc).name)return;form03('Move computer · '+v.name,sel03('Destination OU','moveOU916',['Computers',...policyRC916(dc).ous.map(o=>o.name)],v.os75.ouRC916||'Computers'),'saveMoveRC916('+id+','+vid+')')}
 function saveMoveRC916(id,vid){const dc=data.vms.find(x=>x.id===id),v=data.vms.find(x=>x.id===vid),ou=$('moveOU916').value;if(!dc?.os75?.domain80?.name||!guestReady74(dc)||v?.os75?.member91!==domain80(dc).name||ou!=='Computers'&&!policyRC916(dc).ous.some(o=>o.name===ou))return err03('Invalid domain or OU');v.os75.ouRC916=ou==='Computers'?null:ou;save();gpmRC916(id)}
 const serverRC916base=server80;server80=function(id){serverRC916base(id);const v=data.vms.find(x=>x.id===id);if(v?.installed&&guestReady74(v)&&v.os75?.domain80?.name)$('fields').insertAdjacentHTML('beforeend',btn('Group Policy Management','gpmRC916('+id+')'))};
-const shellRC916base=guestRun74;guestRun74=function(id){const v=data.vms.find(x=>x.id===id),q=$('guestCmd74').value.trim().toLowerCase();if(v?.installed&&guestReady74(v)&&family90(v.os)==='windows'&&['gpupdate /force','gpresult /r'].includes(q)){const g=os75(v),dc=dc91(g.member91);let out;if(q==='gpresult /r'){const a=g.appliedRC916;out=a&&a.domain===g.member91?'Applied computer GPOs: '+(a.names.join(', ')||'None'):'No applied computer policies'}else{const e=joinError91(guestFacts91(v),guestFacts91(dc));if(e)out=e;else{const a=policyResultRC916(policyRC916(dc),g.ouRC916);g.appliedRC916={domain:g.member91,names:a.map(x=>x.name)};const fw=a.filter(x=>x.firewall!=='Not configured').pop();if(fw&&v.firewall93)v.firewall93.enabled=fw.firewall==='Enabled';save();out='Computer policy updated successfully (simulation).'}}$('guestOut74').textContent=out;return}return shellRC916base(id)};
+const shellRC916base=guestRun74;guestRun74=function(id){const v=data.vms.find(x=>x.id===id),q=$('guestCmd74').value.trim().toLowerCase();if(v?.installed&&guestReady74(v)&&family90(v.os)==='windows'&&['gpupdate /force','gpresult /r'].includes(q)){const g=os75(v),dc=dc91(g.member91);let out;if(q==='gpresult /r'){const a=g.appliedRC916;out=a&&a.domain===g.member91?'Applied computer GPOs: '+(a.names.join(', ')||'None'):'No applied computer policies'}else{const e=joinError91(guestFacts91(v),guestFacts91(dc));if(e)out=e;else{const a=policyResultRC916(policyRC916(dc),g.ouRC916,groups91(dc).filter(x=>(x.computers||[]).includes(v.id)).map(x=>x.name));g.appliedRC916={domain:g.member91,names:a.map(x=>x.name)};const fw=a.filter(x=>x.firewall!=='Not configured').pop();if(fw&&v.firewall93)v.firewall93.enabled=fw.firewall==='Enabled';save();out='Computer policy updated successfully (simulation).'}}$('guestOut74').textContent=out;return}return shellRC916base(id)};
+
+function computerGroupRC916(id,i){
+ const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return;
+ const g=groups91(dc)[i];if(!g)return;
+ const members=data.vms.filter(v=>v.os75?.member91===domain80(dc).name);
+ form03('Computer group membership · '+g.name,members.map(v=>'<label><input type="checkbox" class="computerGroup916" value="'+v.id+'" '+((g.computers||[]).includes(v.id)?'checked':'')+'> '+esc(v.name)+'$</label>').join('')||'<p>No joined computers</p>','saveComputerGroupRC916('+id+','+i+')');
+}
+function saveComputerGroupRC916(id,i){
+ const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return;
+ const g=groups91(dc)[i];if(!g)return;
+ const ids=new Set([...document.querySelectorAll('.computerGroup916:checked')].map(x=>x.value));
+ g.computers=data.vms.filter(v=>v.os75?.member91===domain80(dc).name&&ids.has(String(v.id))).map(v=>v.id);save();adGroups91(id);
+}
+function securityRC916(id,i){
+ const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return;
+ const g=policyRC916(dc).gpos[i];if(!g)return;
+ form03('Security filtering · '+g.name,'<p>No selected groups = Authenticated Users (all joined computers). Selected groups restrict application to direct computer members.</p>'+groups91(dc).map((x,j)=>'<label><input type="checkbox" class="securityGroup916" value="'+j+'" '+((g.securityGroups||[]).includes(x.name)?'checked':'')+'> '+esc(x.name)+'</label>').join(''),'saveSecurityRC916('+id+','+i+')');
+}
+function saveSecurityRC916(id,i){
+ const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return;
+ const g=policyRC916(dc).gpos[i];if(!g)return;
+ g.securityGroups=[...document.querySelectorAll('.securityGroup916:checked')].map(x=>groups91(dc)[Number(x.value)]?.name).filter(Boolean);save();gpmRC916(id);
+}
 </script></body></html>
