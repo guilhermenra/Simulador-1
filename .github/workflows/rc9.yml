@@ -107,6 +107,21 @@ jobs:
               await page.reload();
               assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).snaps.length),initial.count);
 
+              // Backup round trip and rejection must preserve the current inventory.
+              const backup = await page.evaluate(() => LabBackup.encode(data));
+              const original = await page.evaluate(() => data.vms.find(v=>v.id===1).on);
+              await page.evaluate(() => power(1));
+              assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).on), !original);
+              await page.evaluate(raw => restoreState81(raw), backup);
+              await page.reload();
+              assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).on), original);
+              const rejected = await page.evaluate(() => {
+                const before = JSON.stringify(data);
+                try { restoreState81('{invalid JSON'); return false; }
+                catch { return JSON.stringify(data) === before; }
+              });
+              assert.equal(rejected, true);
+
               await page.locator('main').waitFor({state:'visible'});
               assert.deepEqual(errors, []);
             } finally { await browser.close(); }
