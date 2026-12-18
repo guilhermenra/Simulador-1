@@ -215,6 +215,49 @@ jobs:
               await page.reload();
               assert.equal(await page.evaluate(()=>na05().datastores.some(d=>d.name.startsWith('DS-rc9-'))),false);
 
+              // RC9.15: exercise both guest installers with isolated VM and media metadata.
+              const guestBackup = await page.evaluate(() => LabBackup.encode(data));
+              for (const [os,iso,fs] of [['Windows Server 2022','Windows Server 2022.iso','NTFS'],['Ubuntu 24.04','Ubuntu 24.04.iso','ext4']]) {
+                await page.evaluate(({id,os,iso}) => {
+                  const v=data.vms.find(v=>v.id===id);
+                  Object.assign(v,{os,iso,installed:false,on:true,firmware:'EFI',disk:40});
+                  delete v.os75; delete v.guest74; delete v.setup90;
+                  installOS(id);
+                },{id:created.id,os,iso});
+                const advance = () => modal.getByRole('button',{name:'Next',exact:true}).click();
+                await modal.locator('#lang90').selectOption('English');
+                await advance();
+                await advance();
+                await advance();
+                assert.match(await modal.locator('#err').textContent(),/Accept terms/);
+                await modal.locator('#accept90').check();
+                await advance();
+                await modal.locator('#part90').fill('10');
+                await advance();
+                assert.match(await modal.locator('#err').textContent(),/partition/i);
+                await modal.locator('#part90').fill('30');
+                await advance();
+                await modal.locator('#host90').fill('invalid hostname');
+                await advance();
+                assert.match(await modal.locator('#err').textContent(),/hostname/i);
+                await modal.locator('#host90').fill('rc9-guest');
+                await advance();
+                await modal.getByRole('button',{name:'Install and restart',exact:true}).click();
+                await page.reload();
+                const guest=await page.evaluate(id=>{
+                  const v=data.vms.find(v=>v.id===id);
+                  return {installed:v.installed,iso:v.iso,hostname:v.guest74.hostname,setup:v.setup90,users:v.os75.users};
+                },created.id);
+                assert.equal(guest.installed,true);
+                assert.equal(guest.iso,'None');
+                assert.equal(guest.hostname,'rc9-guest');
+                assert.deepEqual(guest.setup,{partitionGB:30,scheme:'GPT',fs});
+                assert.ok(guest.users.includes(fs==='NTFS'?'Administrator':'root'));
+              }
+              await page.evaluate(raw=>restoreState81(raw),guestBackup);
+              await page.reload();
+              assert.equal(await page.evaluate(id=>data.vms.find(v=>v.id===id).installed,created.id),false);
+
               // Backup round trip and rejection must preserve the current inventory.
               const backup = await page.evaluate(() => LabBackup.encode(data));
               const original = await page.evaluate(() => data.vms.find(v=>v.id===1).on);
