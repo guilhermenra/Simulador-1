@@ -260,6 +260,41 @@ jobs:
               // Fresh VMs may omit installed entirely; preserve the exact original value.
               assert.equal(await page.evaluate(id=>data.vms.find(v=>v.id===id).installed,created.id),originalInstalled);
 
+              // RC9.16: guest service and filesystem behavior, isolated from inventory.
+              const guestServices = await page.evaluate(() => {
+                const g={users:['Administrator'],roles:[],services:{DNS:false,DHCP:false,SSH:false}};
+                const denied=serviceCommandRC5(g,'Start-Service DNS');
+                g.roles.push('DNS','DHCP');
+                const started=serviceCommandRC5(g,'Start-Service -Name DNS');
+                const restarted=serviceCommandRC5(g,'Restart-Service DNS');
+                const stopped=serviceCommandRC5(g,'Stop-Service DNS');
+                const v={os75:g,firewall93:{rules:[{direction:'Inbound',action:'Allow',port:53}]}};
+                g.domain80={records:[{name:'srv.lab.local',ip:'192.0.2.50'}],scope:{start:'192.0.2.100',end:'192.0.2.150'}};
+                const linux={users:['root'],services:{SSH:false}};
+                const run=q=>linuxShellRC6(linux,q);
+                run('mkdir /tmp/rc9');
+                run('echo hello > /tmp/rc9/file');
+                run('chmod 600 /tmp/rc9/file');
+                const file=run('cat /tmp/rc9/file'), stat=run('stat /tmp/rc9/file');
+                run('systemctl enable ssh');
+                run('systemctl start ssh');
+                const active=run('systemctl is-active ssh'), enabled=run('systemctl is-enabled ssh');
+                run('systemctl stop ssh');
+                return {denied,started,restarted,stopped,dns:powershellRC5(v,'Get-DnsServerResourceRecord'),dhcp:powershellRC5(v,'Get-DhcpServerv4Scope'),fw:powershellRC5(v,'Get-NetFirewallRule'),file,stat,active,enabled,inactive:run('systemctl is-active ssh')};
+              });
+              assert.equal(guestServices.denied.changed,false);
+              assert.equal(guestServices.started.changed,true);
+              assert.equal(guestServices.restarted.changed,false);
+              assert.equal(guestServices.stopped.changed,true);
+              assert.equal(guestServices.dns,'srv.lab.local A 192.0.2.50');
+              assert.equal(guestServices.dhcp,'192.0.2.100 - 192.0.2.150');
+              assert.equal(guestServices.fw,'Inbound Allow TCP 53');
+              assert.equal(guestServices.file,'hello\n');
+              assert.match(guestServices.stat,/Access: 600/);
+              assert.equal(guestServices.active,'active');
+              assert.equal(guestServices.enabled,'enabled');
+              assert.equal(guestServices.inactive,'inactive');
+
               // Backup round trip and rejection must preserve the current inventory.
               const backup = await page.evaluate(() => LabBackup.encode(data));
               const original = await page.evaluate(() => data.vms.find(v=>v.id===1).on);
