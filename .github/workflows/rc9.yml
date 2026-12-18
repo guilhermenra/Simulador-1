@@ -89,6 +89,24 @@ jobs:
               await page.reload();
               assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).on), before.previous);
               assert.equal(persisted.task, true);
+              // Snapshot lifecycle through the visible VM controls and native dialogs.
+              await page.evaluate(() => go('vm',1));
+              const initial = await page.evaluate(() => ({on:data.vms.find(v=>v.id===1).on,count:data.vms.find(v=>v.id===1).snaps.length}));
+              await page.locator('summary').filter({hasText:'ACTIONS'}).first().click();
+              page.once('dialog', d => d.accept('RC9 snapshot probe'));
+              await page.getByRole('button',{name:'Take Snapshot',exact:true}).click();
+              assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).snaps.length),initial.count+1);
+              await page.reload();
+              await page.evaluate(() => go('vm',1));
+              assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).snaps.at(-1).name),'RC9 snapshot probe');
+              await page.evaluate(() => power(1));
+              page.once('dialog', d => d.accept());
+              await page.evaluate(i => revert(1,i),initial.count);
+              assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).on),initial.on);
+              await page.evaluate(i => safeDeleteSnap(1,i),initial.count);
+              await page.reload();
+              assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).snaps.length),initial.count);
+
               await page.locator('main').waitFor({state:'visible'});
               assert.deepEqual(errors, []);
             } finally { await browser.close(); }
