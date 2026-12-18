@@ -107,6 +107,37 @@ jobs:
               await page.reload();
               assert.equal(await page.evaluate(() => data.vms.find(v=>v.id===1).snaps.length),initial.count);
 
+              // Create and reconfigure a disposable VM through the actual wizard.
+              await page.evaluate(() => go('vms'));
+              await page.getByRole('button',{name:'New Virtual Machine',exact:true}).first().click();
+              const modal = page.locator('#modal');
+              const next = () => modal.getByRole('button',{name:'Next',exact:true}).click();
+              await next();
+              await modal.locator('#f_name').fill('RC9-UI-VM');
+              for(let i=0;i<5;i++) await next();
+              await modal.locator('#f_cpu').fill('2');
+              await modal.locator('#f_ram').fill('4');
+              await modal.locator('#f_disk').fill('20');
+              await next();
+              await modal.getByRole('button',{name:'Finish',exact:true}).click();
+              await modal.waitFor({state:'hidden'});
+              const created = await page.evaluate(() => data.vms.find(v=>v.name==='RC9-UI-VM'));
+              assert.ok(created);
+              assert.equal(created.cpu,2);
+              assert.equal(created.ram,4);
+              assert.equal(created.disk,20);
+              assert.equal(created.on,false);
+              await page.getByRole('button',{name:'Edit Settings',exact:true}).first().click();
+              await modal.locator('#hw614cpu').fill('3');
+              await modal.locator('#hw614ram').fill('6');
+              await modal.getByRole('button',{name:'OK',exact:true}).click();
+              await modal.waitFor({state:'hidden'});
+              await page.reload();
+              const edited = await page.evaluate(id=>data.vms.find(v=>v.id===id),created.id);
+              assert.equal(edited.cpu,3);
+              assert.equal(edited.ram,6);
+              assert.equal(edited.disk,20);
+
               // Backup round trip and rejection must preserve the current inventory.
               const backup = await page.evaluate(() => LabBackup.encode(data));
               const original = await page.evaluate(() => data.vms.find(v=>v.id===1).on);
