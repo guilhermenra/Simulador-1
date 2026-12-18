@@ -138,6 +138,31 @@ jobs:
               assert.equal(edited.ram,6);
               assert.equal(edited.disk,20);
 
+              // Add and remove virtual devices using the actual hardware editor.
+              await page.evaluate(id => go('vm',id),created.id);
+              await page.getByRole('button',{name:'Edit Settings',exact:true}).first().click();
+              await modal.getByRole('button',{name:'+ Hard disk',exact:true}).click();
+              await modal.locator('#extra6140').fill('32');
+              await modal.getByRole('button',{name:'+ Network adapter',exact:true}).click();
+              const portgroup = await modal.locator('#extra6141').inputValue();
+              await modal.getByRole('button',{name:'OK',exact:true}).click();
+              await modal.waitFor({state:'hidden'});
+              await page.reload();
+              const devices = await page.evaluate(id=>data.vms.find(v=>v.id===id).extra,created.id);
+              assert.deepEqual(devices.map(x=>[x.type,x.value]),[['Hard disk',32],['Network adapter',portgroup]]);
+              await page.evaluate(id => go('vm',id),created.id);
+              await page.getByRole('button',{name:'Edit Settings',exact:true}).first().click();
+              await modal.getByRole('button',{name:'Remove device',exact:true}).last().click();
+              await modal.getByRole('button',{name:'Remove device',exact:true}).first().click();
+              await modal.getByRole('button',{name:'OK',exact:true}).click();
+              await modal.waitFor({state:'hidden'});
+              await page.reload();
+              const clean = await page.evaluate(id=>data.vms.find(v=>v.id===id),created.id);
+              assert.equal(clean.extra.length,0);
+              assert.equal(clean.disk,20);
+              assert.equal(clean.cpu,3);
+              assert.equal(clean.ram,6);
+
               // Backup round trip and rejection must preserve the current inventory.
               const backup = await page.evaluate(() => LabBackup.encode(data));
               const original = await page.evaluate(() => data.vms.find(v=>v.id===1).on);
