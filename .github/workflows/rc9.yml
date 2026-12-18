@@ -295,6 +295,44 @@ jobs:
               assert.equal(guestServices.enabled,'enabled');
               assert.equal(guestServices.inactive,'inactive');
 
+              // RC9.16.1: domain join prerequisites and Linux user isolation.
+              const identity = await page.evaluate(() => {
+                const client={ready:true,link:true,controller:false,vlan:100,dns:'192.0.2.10'};
+                const dc={ready:true,link:true,dnsRunning:true,vlan:100,ip:'192.0.2.10'};
+                const joins=[joinError91(client,dc),joinError91({...client,dns:'192.0.2.11'},dc),joinError91({...client,vlan:200},dc),joinError91(client,{...dc,dnsRunning:false}),joinError91({...client,controller:true},dc),joinError91({...client,link:false},dc)];
+                const g={users:['root'],services:{SSH:false}};
+                const run=q=>linuxShellRC6(g,q);
+                run('useradd -m alice');
+                run('useradd -m bob');
+                run('su alice');
+                const home=run('pwd');
+                run('echo private > secret');
+                run('chmod 600 secret');
+                const own=run('cat secret'), owner=run('stat secret');
+                const deniedService=run('systemctl start ssh');
+                run('exit');
+                run('su bob');
+                const deniedRead=run('cat /home/alice/secret');
+                const deniedMode=run('chmod 777 /home/alice/secret');
+                run('exit');
+                const rootRead=run('cat /home/alice/secret');
+                return {joins,home,own,owner,deniedService,deniedRead,deniedMode,rootRead,ssh:g.services.SSH};
+              });
+              assert.equal(identity.joins[0],'');
+              assert.match(identity.joins[1],/DNS/);
+              assert.match(identity.joins[2],/VLAN/);
+              assert.match(identity.joins[3],/unavailable/);
+              assert.match(identity.joins[4],/controller/);
+              assert.match(identity.joins[5],/unavailable/);
+              assert.equal(identity.home,'/home/alice');
+              assert.equal(identity.own,'private\n');
+              assert.match(identity.owner,/Owner: alice/);
+              assert.equal(identity.deniedService,'Permission denied');
+              assert.equal(identity.deniedRead,'Permission denied');
+              assert.equal(identity.deniedMode,'Permission denied');
+              assert.equal(identity.rootRead,'private\n');
+              assert.equal(identity.ssh,false);
+
               // Backup round trip and rejection must preserve the current inventory.
               const backup = await page.evaluate(() => LabBackup.encode(data));
               const original = await page.evaluate(() => data.vms.find(v=>v.id===1).on);
