@@ -1430,9 +1430,16 @@ function dependencyAlarmsRC917(v,api){
 }
 const collectRC917base=collectRC7;
 collectRC7=function(vms,hostNames,storeNames,api){
- const alarms=collectRC917base(vms,hostNames,storeNames,api);
+ // RC9.17.1: evaluate only reachable dependencies; retain independent capacity alarms.
+ const available=vms.filter(v=>v.on&&api.hostOnline(v.host));
+ const alarms=collectRC917base([],hostNames,storeNames,api);
  const diagnosticApi={host:v=>api.hostOnline(v.host),storage:v=>({ok:api.storage(v)}),network:v=>({ok:api.network(v)}),domain:api.domain,ubuntu:v=>family90(v.os)==='ubuntu'};
- for(const v of vms)alarms.push(...dependencyAlarmsRC917(v,diagnosticApi));
+ for(const v of available){
+  if(!api.storage(v)){alarms.push({severity:'Critical',object:v.name,message:'Storage inaccessible'});continue;}
+  if(!api.network(v))alarms.push({severity:'Warning',object:v.name,message:'Network disconnected'});
+  else if(v.installed&&v.os75?.member91){const status=api.domain(v);if(!status.endsWith('Controller reachable'))alarms.push({severity:'Warning',object:v.name,message:status});}
+  alarms.push(...dependencyAlarmsRC917(v,diagnosticApi));
+ }
  return alarms;
 };
 </script></body></html>
