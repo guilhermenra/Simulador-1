@@ -1422,4 +1422,17 @@ function saveSecurityRC916(id,i){
  const g=policyRC916(dc).gpos[i];if(!g)return;
  g.securityGroups=[...document.querySelectorAll('.securityGroup916:checked')].map(x=>groups91(dc)[Number(x.value)]?.name).filter(Boolean);save();gpmRC916(id);
 }
+
+/* RC9.17: derive service and local TCP alarms from the diagnostic engine. */
+function dependencyAlarmsRC917(v,api){
+ if(!v.on||!v.installed||!api.host(v)||!api.storage(v).ok)return [];
+ return diagnoseRC8(v,api).filter(x=>!x.ok&&(x.check.startsWith('Inbound TCP ')||Object.prototype.hasOwnProperty.call(v.os75?.services||{},x.check))).map(x=>({severity:'Warning',object:v.name,message:x.check+': '+x.detail}));
+}
+const collectRC917base=collectRC7;
+collectRC7=function(vms,hostNames,storeNames,api){
+ const alarms=collectRC917base(vms,hostNames,storeNames,api);
+ const diagnosticApi={host:v=>api.hostOnline(v.host),storage:v=>({ok:api.storage(v)}),network:v=>({ok:api.network(v)}),domain:api.domain,ubuntu:v=>family90(v.os)==='ubuntu'};
+ for(const v of vms)alarms.push(...dependencyAlarmsRC917(v,diagnosticApi));
+ return alarms;
+};
 </script></body></html>
