@@ -1183,12 +1183,13 @@ function monitorRC7(){
 const renderRC7base=render;render=function(){renderRC7base();let h=document.querySelector('header');if(h)h.insertAdjacentHTML('beforeend',btn('Infrastructure monitoring','monitorRC7()'))};render();
 
 /* RC7.1: persistent alarm lifecycle and allocated resource inventory. */
-function reconcileRC71(history,active,now){
+function reconcileRC71(history,active,now,suppressed=()=>false){
  const key=a=>JSON.stringify([a.object,a.message.replace(/capacity \d+%/,'capacity')]);
  const current=new Map(active.map(a=>[key(a),a]));
  for(const h of history.filter(x=>!x.closed)){
   const a=current.get(h.key);
-  if(!a){h.closed=now;continue}
+  if(!a){if(suppressed(h)){h.suppressed=true;continue}h.suppressed=false;h.closed=now;continue}
+  h.suppressed=false;
   if(h.severity!==a.severity)h.ack=false;
   h.severity=a.severity;h.message=a.message;h.last=now;current.delete(h.key);
  }
@@ -1201,13 +1202,13 @@ function allocationsRC71(vms,h){
 }
 function refreshRC71(){
  const active=collectRC7(data.vms,hosts,stores,{hostOnline:h=>!!cfg03(h)?.online,capacity:cap05,used:diskUsage,storage:v=>access05(v.host,v.ds).ok,network:v=>networkState(v).ok,domain:domainStatus91});
- data.alarmsRC71=reconcileRC71(data.alarmsRC71||[],active,new Date().toISOString());save();
+ data.alarmsRC71=reconcileRC71(data.alarmsRC71||[],active,new Date().toISOString(),h=>suppressedRC9172(h,data.vms,{hostOnline:x=>!!cfg03(x)?.online,storage:v=>access05(v.host,v.ds).ok,network:v=>networkState(v).ok}));save();
 }
 function ackRC71(i){let a=data.alarmsRC71?.[i];if(a&&!a.closed){a.ack=true;save()}monitorRC7()}
 monitorRC7=function(){
  refreshRC71();
  const a=data.alarmsRC71;
- form03('Infrastructure monitoring · RC7.1 Preview','<p>Allocated resources, not measured utilization. Alarm history is sampled when this panel is opened or refreshed.</p><h3>Host allocations</h3>'+table(['Host','State','Powered-on VMs','Allocated vCPU','Allocated RAM GB'],hosts.map(h=>{let x=allocationsRC71(data.vms,h);return row([esc(h),cfg03(h)?.online?'Online':'Offline',x.count,x.cpu,x.ram])}))+ '<h3>Datastore capacity</h3>'+table(['Datastore','Used GB','Capacity GB'],stores.map(d=>row([esc(d),diskUsage(d),cap05(d)])))+'<h3>Alarm history</h3>'+table(['Severity','Object','Alarm','First observed','State'],a.map((x,i)=>row([esc(x.severity),esc(x.object),esc(x.message),esc(x.first),x.closed?'Resolved':x.ack?'Acknowledged':btn('Acknowledge','ackRC71('+i+')')])))+btn('Refresh','monitorRC7()'),'closeModal()','Close');
+ form03('Infrastructure monitoring · RC7.1 Preview','<p>Allocated resources, not measured utilization. Alarm history is sampled when this panel is opened or refreshed.</p><h3>Host allocations</h3>'+table(['Host','State','Powered-on VMs','Allocated vCPU','Allocated RAM GB'],hosts.map(h=>{let x=allocationsRC71(data.vms,h);return row([esc(h),cfg03(h)?.online?'Online':'Offline',x.count,x.cpu,x.ram])}))+ '<h3>Datastore capacity</h3>'+table(['Datastore','Used GB','Capacity GB'],stores.map(d=>row([esc(d),diskUsage(d),cap05(d)])))+'<h3>Alarm history</h3>'+table(['Severity','Object','Alarm','First observed','State'],a.map((x,i)=>row([esc(x.severity),esc(x.object),esc(x.message),esc(x.first),x.closed?'Resolved':x.suppressed?'Suppressed (dependency unavailable)':x.ack?'Acknowledged':btn('Acknowledge','ackRC71('+i+')')])))+btn('Refresh','monitorRC7()'),'closeModal()','Close');
 };
 
 /* RC8: non-destructive troubleshooting exercises using actual lab state. */
@@ -1439,7 +1440,18 @@ collectRC7=function(vms,hostNames,storeNames,api){
   if(!api.network(v))alarms.push({severity:'Warning',object:v.name,message:'Network disconnected'});
   else if(v.installed&&v.os75?.member91){const status=api.domain(v);if(!status.endsWith('Controller reachable'))alarms.push({severity:'Warning',object:v.name,message:status});}
   alarms.push(...dependencyAlarmsRC917(v,diagnosticApi));
+  for(const u of ubuntuUnitChecksRC86(v,true))if(u.enabled&&!u.active)alarms.push({severity:'Warning',object:v.name,message:'Ubuntu service stopped: '+u.name});
  }
  return alarms;
 };
+/* RC9.17.2: absence of evidence during dependency outage is not recovery. */
+function suppressedRC9172(h,vms,api){
+ if(h.message==='Host unavailable'||h.message.startsWith('Datastore capacity '))return false;
+ const v=vms.find(x=>x.name===h.object);
+ if(!v||!v.on)return false;
+ if(!api.hostOnline(v.host))return true;
+ if(h.message==='Storage inaccessible')return false;
+ if(!api.storage(v))return true;
+ return !!(v.os75?.member91&&!api.network(v)&&!h.message.startsWith('Inbound TCP ')&&!h.message.startsWith('Ubuntu service stopped: ')&&!Object.keys(v.os75?.services||{}).some(n=>h.message.startsWith(n+': '))&&h.message!=='Network disconnected');
+}
 </script></body></html>
