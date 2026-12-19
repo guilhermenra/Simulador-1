@@ -35,3 +35,9 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - CI do commit `cf455b0249d4fdeb6e2ff55f2ddaba00e03c5179`, [run 50507051631](https://github.com/guilhermenra/Simulador-1/actions/runs/50507051631): sintaxe e regressão Node aprovadas; teste Chromium falhou em `restoreState81` com `Invalid storage inventory`.
 - Causa: `newArray05` representa nós ONTAP como booleanos, não objetos. Commit `2d19df0ae333e8a88b5191bb711e617ffa88f88d` valida os booleanos separadamente sem alterar o formato de backup; `9ec40f7cfe7995d8f093368538717e3a5369524c` acrescenta fixture realista e rejeição de nó nulo. Revalidação CI pendente de confirmação.
 - Pages: consulta pública de 19/12/2026 não confirmou publicação. Homologação 1.0 e aferição das quatro dimensões continuam pendentes.
+
+## RC9.18.4 — recuperação local (19/12/2026)
+
+- `cbcb5a372d2feb7c29c5d2d8c036713afd1c3010`: mantém chave original, guarda estado anterior válido e quarentena local; impede sobrescrita quando não consegue preservar dados. Validação estrutural mínima de VMs, tarefas e redes.
+- `3b4b336a9c02743206e0c55970b4cfc6eac9edaa`: seis cenários Node de recuperação, compatibilidade e falhas de quota. Execução CI a confirmar.
+- Limitações: cópias consomem quota local; quarentena anterior é preservada e pode bloquear novas gravações; interface de recuperação manual e validação integral pendentes. Pages não acessível na consulta pública de 19/12/2026. Não homologado.
