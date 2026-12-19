@@ -26,7 +26,7 @@ for(const [name,mutate,expected] of [
 ]) test(name,()=>{const d=fixture();mutate(d);assert.throws(()=>backup.decode(backup.encode(d)),expected)});
 test('unsafe backup key',()=>assert.throws(()=>backup.decode('{"__proto__":{}}'),/Unsafe backup key/));
 test('unsupported schema',()=>assert.throws(()=>backup.decode('{"format":"it-infrastructure-lab","schema":2}'),/Unsupported/));
-test('storage round trip and legacy key',()=>{const m=new Map();const s={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};assert.equal(state.write(s,fixture()),true);assert.ok(m.has('it-infrastructure-lab-v01'));assert.deepEqual(plain(state.read(s,()=>null)),fixture())});
-test('corrupt storage fallback',()=>assert.equal(state.read({getItem:()=>'{bad'},()=>42),42));
-test('quota error propagated',()=>{const s={setItem(){throw Error('quota')}};assert.equal(state.write(s,fixture()),false);assert.equal(state.error(),'quota');assert.throws(()=>core.persist(s,fixture()),/quota/)});
+test('storage round trip and legacy key',()=>{const m=new Map();const s={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};assert.equal(state.write(s,fixture()),true);assert.ok(m.has('it-infrastructure-lab-v01'));assert.deepEqual(plain(state.read(s,()=>null)),fixture())});
+test('corrupt storage fallback',()=>{const m=new Map([[state.key,'{bad']]);const s={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};assert.equal(state.read(s,()=>42),42);assert.equal(m.get(state.corruptKey),'{bad')});
+test('quota error propagated',()=>{const s={getItem(){return null},setItem(){throw Error('quota')}};assert.equal(state.write(s,fixture()),false);assert.equal(state.error(),'quota');assert.throws(()=>core.persist(s,fixture()),/quota/)});
 test('snapshot isolation',()=>{const d=fixture();const copy=state.snapshot(d);copy.vms[0].name='changed';assert.equal(d.vms[0].name,'test')});
