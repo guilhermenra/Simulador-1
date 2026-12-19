@@ -41,3 +41,8 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - `cbcb5a372d2feb7c29c5d2d8c036713afd1c3010`: mantém chave original, guarda estado anterior válido e quarentena local; impede sobrescrita quando não consegue preservar dados. Validação estrutural mínima de VMs, tarefas e redes.
 - `3b4b336a9c02743206e0c55970b4cfc6eac9edaa`: seis cenários Node de recuperação, compatibilidade e falhas de quota. Execução CI a confirmar.
 - Limitações: cópias consomem quota local; quarentena anterior é preservada e pode bloquear novas gravações; interface de recuperação manual e validação integral pendentes. Pages não acessível na consulta pública de 19/12/2026. Não homologado.
+
+## RC9.18.5 — regressão aprovada (19/12/2026)
+
+- Commit `3c0c02e5ebd9e6d8415422fc45965927926e92e8`, [CI 50549936951](https://github.com/guilhermenra/Simulador-1/actions/runs/50549936951): logs confirmam 99 testes Node aprovados, zero falhas; sintaxe dos módulos e aplicação inline, instalação Chromium e smoke test de inicialização/reload aprovados.
+- O resultado não mede fidelidade visual ou operacional. Recuperação manual de quarentena, auditoria por procedimento e confirmação pública do Pages continuam pendentes. Consulta pública em 19/12/2026 não acessível. Não homologado.
