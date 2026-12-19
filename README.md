@@ -29,3 +29,9 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - `tests/rc9-alarm-lifecycle.test.cjs`: seis casos de supressão, recuperação, falhas simultâneas e escalonamento; execução individual no CI ainda precisa ser confirmada pelos logs.
 - Auditoria RC9.18: registrar por procedimento a referência oficial versionada, passos, resultado esperado/observado e evidência. Separar visual, operacional, comportamental e integração; calcular aprovados / total de procedimentos aplicáveis, incluindo não executados no denominador. Não publicar 1.0 antes de atingir 90% em cada dimensão e confirmar publicação.
 - Pendências: comparação visual no navegador, regressão integrada com persistência e backups, validação de GPO aninhadas e ACLs, confirmação pública do Pages (consulta de 19/12/2026 indisponível).
+
+## RC9.18.3 — correção de regressão (19/12/2026)
+
+- CI do commit `cf455b0249d4fdeb6e2ff55f2ddaba00e03c5179`, [run 50507051631](https://github.com/guilhermenra/Simulador-1/actions/runs/50507051631): sintaxe e regressão Node aprovadas; teste Chromium falhou em `restoreState81` com `Invalid storage inventory`.
+- Causa: `newArray05` representa nós ONTAP como booleanos, não objetos. Commit `2d19df0ae333e8a88b5191bb711e617ffa88f88d` valida os booleanos separadamente sem alterar o formato de backup; `9ec40f7cfe7995d8f093368538717e3a5369524c` acrescenta fixture realista e rejeição de nó nulo. Revalidação CI pendente de confirmação.
+- Pages: consulta pública de 19/12/2026 não confirmou publicação. Homologação 1.0 e aferição das quatro dimensões continuam pendentes.
