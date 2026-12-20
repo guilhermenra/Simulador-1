@@ -52,3 +52,15 @@ test('gpupdate integrates DNS reachability, nested ACL, firewall initialization 
  v.dns='10.0.0.1';c.guestRun74(7);assert.equal(v.firewall93.enabled,true);assert.equal(saves,2);
  cmd.value='gpresult /r';c.guestRun74(7);assert.match(out.textContent,/Child/);
 });
+
+test('domain policy connectivity rejects unavailable clients, controllers and mismatched VLANs',()=>{
+ const c=vm.createContext({});
+ const start=html.indexOf('function joinError91(');assert.ok(start>=0);
+ vm.runInContext(html.slice(start,html.indexOf('\n',start)),c);
+ const client={ready:true,link:true,vlan:10,dns:'10.0.0.1'};
+ const dc={ready:true,link:true,vlan:10,ip:'10.0.0.1',dnsRunning:true};
+ assert.equal(c.joinError91(client,dc),'');
+ for(const patch of [{ready:false},{link:false},{controller:true},{vlan:20},{vlan:null},{dns:'10.0.0.2'}])assert.notEqual(c.joinError91({...client,...patch},dc),'');
+ for(const patch of [{ready:false},{link:false},{dnsRunning:false},{ip:'DHCP'},{ip:''}])assert.notEqual(c.joinError91(client,{...dc,...patch}),'');
+ assert.notEqual(c.joinError91(client,null),'');
+});
