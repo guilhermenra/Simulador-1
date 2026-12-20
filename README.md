@@ -59,3 +59,10 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - `0d5dd3ba74faac2d5637ac795f50bb6b260a085c`: Delegation ACL para políticas de computador, Read e Apply obrigatórios, Deny prevalece, grupos aninhados e retorno à filtragem básica. Modelo simplificado, não replica integralmente ACLs do AD.
 - `06650423ed957beffaa566ee5c78f0dc47f818dc`: três testes adicionais de permissões, negação, persistência e compatibilidade. CI e navegador pendentes de confirmação.
 - Pages: consulta pública em 20/12/2026 indisponível. Auditoria visual, operacional, comportamental e integração ainda não aferidas; 1.0 não homologada.
+
+## RC9.19.2 — integração GPO e firewall (20/12/2026)
+
+- `8bffbb346520276a559fefb20b0555af7b0350db`: inicialização do firewall durante aplicação de GPO; `680de1dd0d14f74077b6476b82cbb8854a2c3aab`: regressão integrada DNS, grupos aninhados, ACL, gpupdate/gpresult e serialização.
+- [CI 50665433426](https://github.com/guilhermenra/Simulador-1/actions/runs/50665433426): concluído com sucesso; logs individuais não inspecionados.
+- `5c37d6bb4adc8005eae7f160b058ada3e1796e21`: matriz de falhas de conectividade para política de domínio (cliente, controlador, DNS, VLAN e IP estático); execução CI pendente de confirmação.
+- Pages: consulta pública de 20/12/2026 indisponível. DHCP integrado, comparação visual e aferição por procedimento ainda pendentes. Não homologado.
