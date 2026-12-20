@@ -30,3 +30,25 @@ test('nested membership survives serialization and direct membership removal rev
 test('advanced ACL requires both Read and Apply, including grants from separate groups',()=>{const p=fixture();p.gpos[2].aclRC919=[{all:true,read:'Allow',apply:'Not set'},{group:'IT',read:'Not set',apply:'Allow'}];assert.ok(!names(p).includes('Child'));assert.ok(names(p,['IT']).includes('Child'));p.gpos[2].aclRC919[0].read='Not set';assert.ok(!names(p,['IT']).includes('Child'));});
 test('explicit deny overrides allow and enforced link for nested membership',()=>{const p=fixture();p.gpos[2].enforced=true;p.gpos[2].aclRC919=[{all:true,read:'Allow',apply:'Allow'},{group:'Blocked',read:'Not set',apply:'Deny'}];const groups=[{name:'Leaf',computers:[7]},{name:'Blocked',nestedGroups:['Leaf']}];assert.ok(!names(p,effective(groups,7)).includes('Child'));assert.ok(names(p,effective(groups,8)).includes('Child'));p.gpos[2].aclRC919[1]={group:'Blocked',read:'Deny',apply:'Not set'};assert.ok(!names(p,effective(groups,7)).includes('Child'));});
 test('empty ACL denies, legacy filtering remains compatible, ACL persists',()=>{const p=fixture();p.gpos[2].securityGroups=['IT'];assert.ok(names(p,['IT']).includes('Child'));p.gpos[2].aclRC919=[];assert.ok(!names(p,['IT']).includes('Child'));p.gpos[2].aclRC919=[{all:true,read:'Allow',apply:'Allow'}];assert.ok(names(JSON.parse(JSON.stringify(p))).includes('Child'));delete p.gpos[2].aclRC919;assert.ok(!names(p).includes('Child'));});
+
+test('gpupdate integrates DNS reachability, nested ACL, firewall initialization and persisted result',()=>{
+ const p=fixture();p.gpos[2].firewall='Disabled';p.gpos[2].aclRC919=[{group:'Root',read:'Allow',apply:'Allow'}];
+ const groups=[{name:'Leaf',computers:[7]},{name:'Root',nestedGroups:['Leaf']}];
+ const v={id:7,installed:true,os:'windows',os75:{member91:'lab.local',ouRC916:'Child'}};
+ const dc={id:8};let saves=0;const cmd={value:'gpupdate /force'},out={textContent:''};
+ const c=vm.createContext({data:{vms:[v,dc]},guestRun74:()=>{},$:id=>id==='guestCmd74'?cmd:out,guestReady74:()=>true,family90:()=> 'windows',os75:x=>x.os75,dc91:()=>dc,guestFacts91:x=>x===dc?{ready:true,link:true,dnsRunning:true,vlan:10,ip:'10.0.0.1'}:{ready:true,link:true,vlan:10,dns:v.dns||'10.0.0.1'},policyRC916:()=>p,groups91:()=>groups,save:()=>saves++});
+ for(const name of ['joinError91','fw93','effectiveComputerGroupsRC919','policyResultRC916']){
+  const start=html.indexOf('function '+name+'(');assert.ok(start>=0);
+  const end=name==='policyResultRC916'?html.indexOf('\n}',start)+2:html.indexOf('\n',start);
+  vm.runInContext(html.slice(start,end),c);
+ }
+ const start=html.indexOf('const shellRC916base=guestRun74;');assert.ok(start>=0);
+ vm.runInContext(html.slice(start,html.indexOf('\n',start)),c);
+ c.guestRun74(7);assert.equal(v.firewall93.enabled,false);assert.equal(saves,1);
+ assert.ok(Array.from(v.os75.appliedRC916.names).includes('Child'));
+ const persisted=JSON.parse(JSON.stringify(v));assert.equal(persisted.firewall93.enabled,false);
+ v.dns='10.0.0.99';p.gpos[2].firewall='Enabled';c.guestRun74(7);
+ assert.equal(saves,1);assert.equal(v.firewall93.enabled,false);assert.match(out.textContent,/DNS/);
+ v.dns='10.0.0.1';c.guestRun74(7);assert.equal(v.firewall93.enabled,true);assert.equal(saves,2);
+ cmd.value='gpresult /r';c.guestRun74(7);assert.match(out.textContent,/Child/);
+});
