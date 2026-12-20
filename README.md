@@ -52,3 +52,10 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - CI do commit `d1c83fa35706508300f9e75d6d34a0a7da297340`: [run 50577504298](https://github.com/guilhermenra/Simulador-1/actions/runs/50577504298) concluído com sucesso.
 - Commit `f3715dbfaba87063bd556b7d83a8f1aed2350122`: botão Restore previous state reutiliza validação portátil e restoreState81, exige confirmação e mantém quarentena sem restauração direta. Testes específicos de confirmação, cancelamento, rollback e navegador pendentes.
 - Pages: consulta pública de 20/12/2026 indisponível; homologação 1.0 pendente.
+
+## RC9.19.1 — GPO ACL (20/12/2026)
+
+- CI do commit `2c3fcfe27b52d2909a7e3c8476a58ab355117f88`: workflow 50633411883 concluído com sucesso; logs individuais não inspecionados nesta rodada.
+- `0d5dd3ba74faac2d5637ac795f50bb6b260a085c`: Delegation ACL para políticas de computador, Read e Apply obrigatórios, Deny prevalece, grupos aninhados e retorno à filtragem básica. Modelo simplificado, não replica integralmente ACLs do AD.
+- `06650423ed957beffaa566ee5c78f0dc47f818dc`: três testes adicionais de permissões, negação, persistência e compatibilidade. CI e navegador pendentes de confirmação.
+- Pages: consulta pública em 20/12/2026 indisponível. Auditoria visual, operacional, comportamental e integração ainda não aferidas; 1.0 não homologada.
