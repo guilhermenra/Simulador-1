@@ -1369,7 +1369,7 @@ function effectiveComputerGroupsRC919(groups,id){const found=new Set(groups.filt
 function nestedGroupRC919(id,i){const dc=data.vms.find(x=>x.id===id);if(!dc?.installed||!guestReady74(dc)||!dc.os75?.domain80?.name)return;const groups=groups91(dc),g=groups[i];if(!g)return;form03('Nested security groups · '+g.name,groups.map((x,j)=>j===i?'':'<label><input type="checkbox" class="nestedGroup919" value="'+j+'" '+((g.nestedGroups||[]).includes(x.name)?'checked':'')+'> '+esc(x.name)+'</label>').join('')||'<p>No other groups</p>','saveNestedGroupRC919('+id+','+i+')')}
 function saveNestedGroupRC919(id,i){const dc=data.vms.find(x=>x.id===id);if(!dc?.installed||!guestReady74(dc)||!dc.os75?.domain80?.name)return;const groups=groups91(dc),g=groups[i];if(!g)return;const selected=[...document.querySelectorAll('.nestedGroup919:checked')].map(x=>groups[Number(x.value)]).filter(x=>x&&x!==g).map(x=>x.name);const reaches=(name,seen=new Set())=>{if(name===g.name)return true;if(seen.has(name))return false;seen.add(name);return (groups.find(x=>x.name===name)?.nestedGroups||[]).some(n=>reaches(n,seen))};if(selected.some(n=>reaches(n)))return err03('Circular group membership is not allowed');g.nestedGroups=[...new Set(selected)];save();adGroups91(id)}
 function policyResultRC916(p,ou,computerGroups=[]){
- const eligible=g=>!g.securityGroups?.length||g.securityGroups.some(n=>computerGroups.includes(n));
+ const eligible=g=>{if(!Array.isArray(g.aclRC919))return !g.securityGroups?.length||g.securityGroups.some(n=>computerGroups.includes(n));const entries=g.aclRC919.filter(a=>a&&(a.all===true||computerGroups.includes(a.group)));return entries.some(a=>a.read==='Allow')&&entries.some(a=>a.apply==='Allow')&&!entries.some(a=>a.read==='Deny'||a.apply==='Deny')};
  const chain=[],seen=new Set();let cursor=ou;
  while(cursor&&cursor!=='(Domain)'&&!seen.has(cursor)){const node=p.ous.find(o=>o.name===cursor);if(!node)break;seen.add(cursor);chain.unshift(node);cursor=node.parent}
  const levels=['(Domain)',...chain.map(o=>o.name)],normal=[],forced=[];
@@ -1381,7 +1381,7 @@ function policyResultRC916(p,ou,computerGroups=[]){
 function gpmRC916(id){
  const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return alert('Domain controller unavailable');
  const p=policyRC916(dc),members=data.vms.filter(v=>v.os75?.member91===domain80(dc).name);
- form03('Group Policy Management · '+domain80(dc).name,'<p>Computer policies · domain and OU inheritance</p>'+inp03('Name','policyName916','')+btn('New OU','addPolicyRC916('+id+',true)')+btn('New GPO','addPolicyRC916('+id+',false)')+'<h3>Organizational Units</h3>'+table(['OU','Parent','Inheritance','Edit'],p.ous.map((o,i)=>row([esc(o.name),esc(o.parent||'(Domain)'),o.block?'Blocked':'Inherited',btn('Edit','editOURC916('+id+','+i+')')])))+'<h3>Group Policy Objects</h3>'+table(['Name','Linked OU','State','Firewall','Edit'],p.gpos.map((g,i)=>row([esc(g.name),esc(g.ou||'Not linked'),g.enabled?'Enabled':'Disabled',esc(g.firewall),btn('Edit','editPolicyRC916('+id+','+i+')')+btn('Links','extraLinksRC916('+id+','+i+')')+btn('Security filtering','securityRC916('+id+','+i+')')])))+'<h3>Computers</h3>'+table(['Computer','OU','Move'],members.map(v=>row([esc(v.name),esc(v.os75.ouRC916||'Computers'),btn('Move','movePolicyRC916('+id+','+v.id+')')]))),'closeModal()','Close');
+ form03('Group Policy Management · '+domain80(dc).name,'<p>Computer policies · domain and OU inheritance</p>'+inp03('Name','policyName916','')+btn('New OU','addPolicyRC916('+id+',true)')+btn('New GPO','addPolicyRC916('+id+',false)')+'<h3>Organizational Units</h3>'+table(['OU','Parent','Inheritance','Edit'],p.ous.map((o,i)=>row([esc(o.name),esc(o.parent||'(Domain)'),o.block?'Blocked':'Inherited',btn('Edit','editOURC916('+id+','+i+')')])))+'<h3>Group Policy Objects</h3>'+table(['Name','Linked OU','State','Firewall','Edit'],p.gpos.map((g,i)=>row([esc(g.name),esc(g.ou||'Not linked'),g.enabled?'Enabled':'Disabled',esc(g.firewall),btn('Edit','editPolicyRC916('+id+','+i+')')+btn('Links','extraLinksRC916('+id+','+i+')')+btn('Security filtering','securityRC916('+id+','+i+')')+btn('Delegation ACL','aclRC919('+id+','+i+')')])))+'<h3>Computers</h3>'+table(['Computer','OU','Move'],members.map(v=>row([esc(v.name),esc(v.os75.ouRC916||'Computers'),btn('Move','movePolicyRC916('+id+','+v.id+')')]))),'closeModal()','Close');
 }
 function addPolicyRC916(id,ou){const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return; if(!policyAddRC916(policyRC916(dc),ou?'ous':'gpos',$('policyName916').value.trim()))return err03('Invalid or duplicate name');save();gpmRC916(id)}
 function editPolicyRC916(id,i){const dc=data.vms.find(x=>x.id===id),p=policyRC916(dc),g=p.gpos[i];if(!g)return;form03('Edit Group Policy Object · '+g.name,sel03('Link to OU','policyOU916',['Not linked','(Domain)',...p.ous.map(o=>o.name)],g.ou||'Not linked')+sel03('Link state','policyEnabled916',['Enabled','Disabled'],g.enabled?'Enabled':'Disabled')+sel03('Enforced','policyEnforced916',['No','Yes'],g.enforced?'Yes':'No')+inp03('Link order (1 = highest)','policyOrder916',String(g.order||1))+sel03('Computer firewall','policyFirewall916',['Not configured','Enabled','Disabled'],g.firewall),'savePolicyRC916('+id+','+i+')')}
@@ -1430,6 +1430,28 @@ function saveSecurityRC916(id,i){
  const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return;
  const g=policyRC916(dc).gpos[i];if(!g)return;
  g.securityGroups=[...document.querySelectorAll('.securityGroup916:checked')].map(x=>groups91(dc)[Number(x.value)]?.name).filter(Boolean);save();gpmRC916(id);
+}
+
+/* RC9.19: computer-side GPO Read/Apply ACL simulation. */
+function aclRC919(id,i){
+ const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return;
+ const g=policyRC916(dc).gpos[i];if(!g)return;
+ const principals=[{all:true},...groups91(dc).map(x=>({group:x.name}))];
+ const entries=g.aclRC919||[{all:true,read:'Allow',apply:g.securityGroups?.length?'Not set':'Allow'},...(g.securityGroups||[]).map(group=>({group,read:'Allow',apply:'Allow'}))];
+ form03('Delegation ACL · '+g.name,'<p>Computer policy only: Read and Apply must both be allowed; explicit Deny wins. Advanced ACL overrides basic security filtering.</p>'+principals.map((p,j)=>{const a=entries.find(x=>p.all?x.all===true:!x.all&&x.group===p.group)||{};return '<h4>'+esc(p.all?'Authenticated Users':p.group)+'</h4>'+sel03('Read','aclRead919_'+j,['Not set','Allow','Deny'],a.read||'Not set')+sel03('Apply group policy','aclApply919_'+j,['Not set','Allow','Deny'],a.apply||'Not set')}).join('')+btn('Use basic filtering','resetAclRC919('+id+','+i+')'),'saveAclRC919('+id+','+i+')');
+}
+function saveAclRC919(id,i){
+ const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return;
+ const g=policyRC916(dc).gpos[i];if(!g)return;
+ const principals=[{all:true},...groups91(dc).map(x=>({group:x.name}))],allowed=['Not set','Allow','Deny'];
+ const entries=principals.map((p,j)=>({...p,read:$('aclRead919_'+j)?.value,apply:$('aclApply919_'+j)?.value}));
+ if(entries.some(a=>!allowed.includes(a.read)||!allowed.includes(a.apply)))return err03('Invalid ACL');
+ g.aclRC919=entries;save();gpmRC916(id);
+}
+function resetAclRC919(id,i){
+ const dc=data.vms.find(x=>x.id===id);if(!dc?.os75?.domain80?.name||!guestReady74(dc))return;
+ const g=policyRC916(dc).gpos[i];if(!g||!confirm('Return to basic security filtering?'))return;
+ delete g.aclRC919;save();gpmRC916(id);
 }
 
 /* RC9.17: derive service and local TCP alarms from the diagnostic engine. */
