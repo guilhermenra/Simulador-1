@@ -46,3 +46,9 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 
 - Commit `3c0c02e5ebd9e6d8415422fc45965927926e92e8`, [CI 50549936951](https://github.com/guilhermenra/Simulador-1/actions/runs/50549936951): logs confirmam 99 testes Node aprovados, zero falhas; sintaxe dos módulos e aplicação inline, instalação Chromium e smoke test de inicialização/reload aprovados.
 - O resultado não mede fidelidade visual ou operacional. Recuperação manual de quarentena, auditoria por procedimento e confirmação pública do Pages continuam pendentes. Consulta pública em 19/12/2026 não acessível. Não homologado.
+
+## RC9.18.10 — restauração local direta (20/12/2026)
+
+- CI do commit `d1c83fa35706508300f9e75d6d34a0a7da297340`: [run 50577504298](https://github.com/guilhermenra/Simulador-1/actions/runs/50577504298) concluído com sucesso.
+- Commit `f3715dbfaba87063bd556b7d83a8f1aed2350122`: botão Restore previous state reutiliza validação portátil e restoreState81, exige confirmação e mantém quarentena sem restauração direta. Testes específicos de confirmação, cancelamento, rollback e navegador pendentes.
+- Pages: consulta pública de 20/12/2026 indisponível; homologação 1.0 pendente.
