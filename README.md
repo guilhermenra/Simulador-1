@@ -111,3 +111,8 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - Escopo direto e predefinido, sem DHCP relay, autenticação real, DNSSEC, integração Cisco, SRV completo ou atualização dinâmica segura. O DDI/IPAM corporativo real não foi identificado: esta entrega representa a arquitetura genérica.
 - Referências: Cisco Network Registrar (https://www.cisco.com/site/us/en/products/security/network-registrar/index.html); Microsoft Active Directory Servers and Dynamic DNS (https://learn.microsoft.com/en-us/windows/win32/ad/active-directory-servers-and-dynamic-dns).
 - 168 testes Node aprovados localmente; teste de fluxo de ingresso e DHCP pelo Chromium incluído no CI. Não homologado em produção.
+
+## RC9.22 — complemento de descoberta AD (21/12/2026)
+
+- `bc149caf991ce3c57c4d9b3f8322de340737ac4e`: sete nomes SRV de LDAP, Kerberos e alteração de senha, portas 389/88/464; `87a58ea17b7803207ac5fd4c79923152d1a73246`: regressão de registros ausentes e republicação. Estados RC9.22 anteriores precisam republicar AD records no DDI para preencher os novos registros; nenhum dado local é apagado.
+- Referência: https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/optimize-dc-location-global-catalog . Modelo simplificado de controlador único; GC, PDC, sites, DNS seguro e relay continuam pendentes. CI novo a confirmar; consulta pública Pages em 21/12/2026 indisponível. Não homologado.
