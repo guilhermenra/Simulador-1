@@ -400,3 +400,4 @@ jobs:
           })().catch(e=>{console.error(e);process.exitCode=1;});
           NODE
           node tests/rc9-dhcp-browser.cjs
+          node tests/rc920-study-browser.cjs

@@ -83,3 +83,12 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - Menus Operations (monitoramento, troubleshooting, diagnósticos, storage e ESXi Shell), Administration (usuários, estado e auditoria) e Learning & help (treinamento e About). Os controles originais são movidos, mantendo suas ações e sem alterar a persistência ou o DHCP.
 - O cabeçalho do NetApp mantém pesquisa e controles específicos. Menus fecham ao selecionar uma ação, clicar fora ou pressionar Escape; em telas estreitas expandem no fluxo da página.
 - Regressão: cobertura de layout em seis larguras, três modos, navegação por teclado, alternância de módulos e ações dos menus no Chromium do CI. Homologação visual integral 1.0 fora do escopo desta correção.
+
+## RC9.20 — Central de estudos (21/12/2026)
+
+- 14 laboratórios em português com 59 etapas: 40 checagens automáticas do inventário/configuração atual e 19 confirmações manuais para observações que não podem ser inferidas pelo estado.
+- Trilha: criação e instalação de Windows, segunda VM e VLAN, AD/DNS, DHCP, GPO, diagnóstico TCP/firewall, Ubuntu, NFS, iSCSI/VMFS, snapshots/backup, posicionamento/HA/DRS, RBAC, OVA e incidentes integrados.
+- Acesso pelo menu **Learning & help → Central de estudos** em todos os módulos, pela navegação do vCenter e pelos exercícios clássicos. O guia antigo passou a indicar ESXi 7.0, compatível com os hosts simulados.
+- Progresso salvo no mesmo estado do laboratório, com identificação individual dos passos. A conclusão exige todos os checks automáticos e manuais; conclusão histórica não garante que a configuração continue válida. Falhas de gravação são reportadas. Atalhos navegam, não executam a configuração pelo aluno.
+- Dados de exercício reservados ao simulador: nomes ESTUDO, domínio estudo.lab e endereços de documentação. Não executar estes passos em produção. As lições ensinam o modelo implementado; DHCP relay, tráfego real, hardware/OS real, HA integral e automação completa de todos os procedimentos continuam fora do escopo. Salve backup antes de testar falhas ou restauração.
+- Validação local: 149 testes Node (138 anteriores + 11 da central), sintaxe dos scripts; teste Chromium adicional no CI. Fidelidade integral e homologação da 1.0 permanecem pendentes.

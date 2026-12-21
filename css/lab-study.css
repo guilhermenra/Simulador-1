@@ -1,0 +1,47 @@
+/* RC9.20 study workspace — independent interface, no vendor UI reproduction. */
+body.study-mode main {display:block!important;background:#f3f6f8!important;min-height:70vh;}
+body.study-mode main aside {display:none!important;}
+body.study-mode main article {background:#f3f6f8!important;padding:24px clamp(14px,3vw,42px)!important;}
+.study-shell {max-width:1450px;margin:0 auto;color:#243746;}
+.study-overview {display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:20px;}
+.study-overview h1 {font-size:27px;font-weight:650;margin:0 0 8px;}
+.study-overview p {margin:2px 0;color:#506978;max-width:780px;}
+.study-progress {background:white;border:1px solid #d3dfe6;border-radius:8px;padding:14px 18px;min-width:230px;flex:0 1 310px;}
+.study-progress strong {font-size:21px;display:block;}
+.study-progress progress {display:block;width:100%;height:9px;margin:8px 0;accent-color:#137f8a;}
+.study-progress small {color:#566b78;}
+.study-columns {display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:18px;align-items:start;}
+.study-sidebar,.study-detail {border:1px solid #d3dfe6;border-radius:8px;background:#fff;min-width:0;}
+.study-sidebar {padding:12px;}
+.study-sidebar h2 {font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;color:#506978;margin:14px 8px 8px;}
+.study-sidebar h2:first-child {margin-top:4px;}
+.study-sidebar button.study-lesson {display:flex;align-items:center;width:100%;text-align:left;gap:8px;border:0;border-radius:5px;background:white;color:#253746;min-height:45px;padding:9px 10px;font:500 13px/1.35 "Segoe UI",Arial,sans-serif;margin:2px 0;}
+.study-sidebar button.study-lesson:hover {background:#f0f7fa;}
+.study-sidebar button.study-lesson[aria-current="true"] {background:#e4f2f5;color:#00586a;box-shadow:inset 3px 0 #138290;font-weight:650;}
+.study-lesson span:first-child {color:#456475;font-size:11px;min-width:21px;}
+.study-lesson span:last-child {flex:none;font-size:13px;margin-left:auto;}
+.study-detail {padding:22px clamp(14px,2.4vw,30px);}
+.study-detail h2 {font-size:23px;font-weight:650;margin:5px 0 8px;}
+.study-detail h3 {font-size:16px;margin:0;line-height:1.4;}
+.study-detail .study-meta {font-size:12px;color:#416272;font-weight:600;}
+.study-detail .study-goal {font-size:14px;color:#3e5968;margin:6px 0 14px;}
+.study-prereq {padding:10px 12px;background:#f1f6fa;border-left:3px solid #5095ab;margin:12px 0;}
+.study-step {padding:17px 0;border-top:1px solid #e0e7eb;}
+.study-step-head {display:flex;justify-content:space-between;align-items:start;gap:12px;}
+.study-step-head span {font-size:12px;font-weight:600;white-space:nowrap;color:#667a86;}
+.study-step-head .study-ok {color:#087449;}
+.study-step p {font-size:14px;line-height:1.6;margin:8px 0;}
+.study-step .study-expect {font-size:13px;color:#475f6e;border-left:2px solid #c6dfe5;padding:4px 10px;background:#f8fbfc;}
+.study-actions {display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:10px 0;}
+body.study-mode .study-shell button {border-radius:4px;font-weight:600;min-height:34px;padding:7px 12px;}
+body.study-mode .study-shell button.primary {background:#087c88;border-color:#087c88;color:#fff;}
+.study-check {display:flex;gap:8px;align-items:center;line-height:1.4;font-size:13px;cursor:pointer;color:#385564;}
+.study-check input {width:auto;accent-color:#087c88;margin:0;}
+.study-footer {border-top:1px solid #dbe5e9;padding-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.study-footer p {margin:0;font-size:13px;color:#526b79;}
+.study-status {border-radius:4px;padding:10px 12px;background:#eaf5ef;color:#166843;margin:10px 0;}
+.study-status.error {background:#fff2e6;color:#984914;}
+.study-historical {color:#526b79;font-size:12px;}
+.study-help {font-size:12px;color:#4e6875;line-height:1.5;}
+@media(max-width:800px){.study-columns{grid-template-columns:1fr}.study-overview{gap:10px}.study-progress{flex:1 1 100%}.study-sidebar{max-height:340px;overflow:auto}.study-detail h2{font-size:20px}}
+@media(max-width:480px){.study-step-head{flex-direction:column;gap:3px}.study-detail{padding:14px}.study-sidebar{max-height:250px}}
