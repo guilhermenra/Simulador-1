@@ -45,3 +45,6 @@ body.study-mode .study-shell button.primary {background:#087c88;border-color:#08
 .study-help {font-size:12px;color:#4e6875;line-height:1.5;}
 @media(max-width:800px){.study-columns{grid-template-columns:1fr}.study-overview{gap:10px}.study-progress{flex:1 1 100%}.study-sidebar{max-height:340px;overflow:auto}.study-detail h2{font-size:20px}}
 @media(max-width:480px){.study-step-head{flex-direction:column;gap:3px}.study-detail{padding:14px}.study-sidebar{max-height:250px}}
+
+.study-shell .study-guide-link {display:inline-block;color:#086b7c;border:1px solid #8db6c2;background:#fff;padding:8px 12px;border-radius:5px;text-decoration:none;font-weight:600;font-size:13px;}
+.study-shell .study-guide-link:hover {background:#e8f5f6;}

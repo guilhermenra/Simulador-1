@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Infrastructure Lab — Guia de estudo RC9.20</title>
+<link rel="stylesheet" href="css/lab-study.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;font:14px/1.5 "Segoe UI",Arial,sans-serif}
+.guide-top{background:#173747;color:#fff;padding:14px clamp(14px,3vw,40px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.guide-top strong{font-size:18px}.guide-top span{font-size:12px;color:#d0e0e6}
+.guide-content{padding:24px clamp(12px,3vw,40px)}
+.guide-top a,.study-guide-link{display:inline-block;border:1px solid #8eb5c4;color:inherit;padding:7px 12px;border-radius:5px;text-decoration:none;font-weight:600;font-size:12px}
+.guide-top a:hover{background:#ffffff1e}
+.guide-content .study-sidebar button{font-family:inherit;cursor:pointer}
+.guide-content .study-step .study-expected{font-size:12px;font-weight:650;color:#3d6474}
+.guide-content .study-overview{margin-bottom:16px}
+.guide-content .study-detail h2{line-height:1.25}
+.guide-content .study-detail:focus{outline:none}
+.guide-content .study-footer a{color:#086a82}
+.study-guide-link:focus-visible,.guide-content button:focus-visible{outline:2px solid #127e89;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="guide-top"><div><strong>Infrastructure Lab</strong> <span>· Guia de estudo RC9.20</span></div><a href="./index.html">Abrir simulador</a></header>
+<main class="guide-content">
+<div class="study-shell">
+ <div class="study-overview"><div><h1>Guia de consulta</h1><p>Abra esta página ao lado do simulador. Leia os procedimentos aqui, execute as tarefas na aba do laboratório e registre o progresso na Central de estudos.</p><p class="study-help">Somente leitura: esta página não carrega, modifica nem salva o inventário do simulador. Todos os exemplos são fictícios.</p></div></div>
+ <div class="study-columns"><nav class="study-sidebar" id="guide-list" aria-label="Laboratórios"></nav><article class="study-detail" id="guide-detail" tabindex="-1"></article></div>
+</div>
+</main>
+<script src="js/lab-study.js"></script>
+<script>
+(()=>{
+'use strict';
+const api=LabStudyRC920,lessons=api.lessons;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let selected=api.byId(new URLSearchParams(location.search).get('lesson'))||lessons[0];
+function display(focus=false){
+ const areas=[...new Set(lessons.map(l=>l.area))];
+ document.getElementById('guide-list').innerHTML=areas.map(a=>'<h2>'+esc(a)+'</h2>'+lessons.filter(l=>l.area===a).map(l=>'<button type="button" class="study-lesson" aria-current="'+(l.id===selected.id)+'" data-lesson="'+esc(l.id)+'"><span>'+String(lessons.indexOf(l)+1).padStart(2,'0')+'</span><span>'+esc(l.title)+'</span></button>').join('')).join('');
+ const next=lessons[lessons.indexOf(selected)+1],previous=lessons[lessons.indexOf(selected)-1];
+ document.getElementById('guide-detail').innerHTML='<div class="study-meta">'+esc(selected.area)+' · '+esc(selected.level)+'</div><h2>'+esc(selected.title)+'</h2><p class="study-goal">'+esc(selected.goal)+'</p>'+(selected.needs.length?'<div class="study-prereq"><b>Pré-requisitos recomendados:</b> '+selected.needs.map(id=>esc(api.byId(id).title)).join(' · ')+'</div>':'')+selected.steps.map((s,i)=>'<section class="study-step"><h3>'+(i+1)+'. '+esc(s.title)+'</h3><p>'+esc(s.how)+'</p><p class="study-expect"><b>Resultado esperado:</b> '+esc(s.expect)+'</p><p class="study-expected">'+(s.check?'Verificação automática na central do simulador':'Confirmação manual na central do simulador')+'</p></section>').join('')+'<div class="study-footer">'+(previous?'<a href="?lesson='+esc(previous.id)+'" data-lesson="'+esc(previous.id)+'">Laboratório anterior</a>':'')+(next?'<a href="?lesson='+esc(next.id)+'" data-lesson="'+esc(next.id)+'">Próximo laboratório</a>':'')+'</div>';
+ if(focus)document.getElementById('guide-detail').focus();
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-lesson]');if(!a)return;
+ const l=api.byId(a.dataset.lesson);if(!l)return;
+ e.preventDefault();selected=l;
+ history.replaceState(null,'','?lesson='+encodeURIComponent(l.id));display(true);
+});
+display();
+})();
+</script>
+</body></html>

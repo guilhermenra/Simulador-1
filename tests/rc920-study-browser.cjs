@@ -66,6 +66,18 @@ const {chromium}=require('playwright');
  await page.locator('header .lab-menu summary').filter({hasText:/^Learning & help$/}).click();
  await page.locator('header').getByRole('button',{name:'Central de estudos',exact:true}).click();
  assert.match(await detail.innerText(),/ONTAP: SVM/);
+ // Independent guide can be opened next to the app without reading/writing its inventory.
+ const before=await page.evaluate(()=>localStorage.getItem('it-infrastructure-lab-v01'));
+ const guide=await page.context().newPage();
+ guide.on('pageerror',e=>errors.push(e.message));
+ await guide.goto('http://127.0.0.1:8765/study-guide.html?lesson=dhcp');
+ assert.match(await guide.locator('#guide-detail').innerText(),/DHCP: escopo/);
+ assert.equal(await guide.locator('#guide-list button').count(),14);
+ assert.equal(await guide.locator('#guide-detail input').count(),0);
+ await guide.locator('#guide-list button').filter({hasText:'GPO: OU'}).click();
+ assert.match(await guide.locator('#guide-detail').innerText(),/gpupdate \/force/);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('it-infrastructure-lab-v01')),before);
+ await guide.close();
  assert.deepEqual(errors,[]);
  console.log('PASS RC9.20 study: 14 lessons, no automatic bypass, real inventory navigation, manual and automatic completion, reload persistence, responsive layout, host/NetApp return, no JS errors');
  }finally{await browser.close();}
