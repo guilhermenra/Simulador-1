@@ -7,16 +7,17 @@ const endpoint=s=>({id:ID,name:'Corporate DDI (IPAM)',installed:true,on:!!s.acti
 const withEndpoint=(vms,s)=>s?.active?[...vms,endpoint(s)]:vms;
 const api=base=>({vlan:v=>v?.id===ID?VLAN:base.vlan(v),ready:v=>v?.id===ID?!!v.on:base.ready(v),link:v=>v?.id===ID?!!v.on:base.link(v)});
 const hostName=(domain,hostname)=>(hostname||'dc01').toLowerCase()+'.'+domain;
-const srvNames=domain=>['_ldap._tcp.dc._msdcs.'+domain,'_kerberos._tcp.'+domain];
+const srvNames=domain=>['_ldap._tcp.dc._msdcs.'+domain,'_kerberos._tcp.'+domain,'_ldap._tcp.'+domain,'_kerberos._tcp.dc._msdcs.'+domain,'_kerberos._udp.'+domain,'_kpasswd._tcp.'+domain,'_kpasswd._udp.'+domain];
+const srvPort=name=>name.startsWith('_ldap.')?389:name.startsWith('_kpasswd.')?464:88;
 function publish(s,domain,ip,hostname){
  if(!s?.active||!s.dns||!domain||!ip)return false;
  const target=hostName(domain,hostname),alias=hostName(domain),names=[target,alias,...srvNames(domain)];
- s.records=[...s.records.filter(r=>!names.includes(r.name)),{type:'A',name:target,ip},...(target===alias?[]:[{type:'A',name:alias,ip}]),...srvNames(domain).map((name,i)=>({type:'SRV',name,target,port:i===0?389:88}))];return true;
+ s.records=[...s.records.filter(r=>!names.includes(r.name)),{type:'A',name:target,ip},...(target===alias?[]:[{type:'A',name:alias,ip}]),...srvNames(domain).map((name,i)=>({type:'SRV',name,target,port:srvPort(name)}))];return true;
 }
 function registered(s,domain,ip,hostname){
  if(!s?.active||!s.dns||!domain||!ip)return false;
  const target=hostName(domain,hostname);
- return s.records.some(r=>r.type==='A'&&r.name===target&&r.ip===ip)&&srvNames(domain).every((name,i)=>s.records.some(r=>r.type==='SRV'&&r.name===name&&r.target===target&&r.port===(i===0?389:88)));
+ return s.records.some(r=>r.type==='A'&&r.name===target&&r.ip===ip)&&srvNames(domain).every((name,i)=>s.records.some(r=>r.type==='SRV'&&r.name===name&&r.target===target&&r.port===srvPort(name)));
 }
 function lookup(s,client,name,type='A'){
  if(!s?.active||!s.dns||!client?.ready||!client.link||Number(client.vlan)!==VLAN||client.dns!==IP||!client.ip||client.ip==='DHCP')return null;
