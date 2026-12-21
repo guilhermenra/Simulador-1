@@ -8,6 +8,7 @@ const {chromium}=require('playwright');
  page.on('response',r=>{if(r.status()>=400&&r.url().includes('127.0.0.1:8765'))errors.push(r.status()+' '+r.url())});
  await page.goto('http://127.0.0.1:8765/index.html');
  const study=()=>page.locator('body > nav').getByRole('button',{name:'Central de estudos',exact:true}).click();
+ assert.equal(await page.evaluate(()=>save()),true,'legacy save wrappers must return the real persistence status');
  await study();
  const shell=page.locator('.study-shell'),detail=page.locator('.study-detail');
  await shell.waitFor();
