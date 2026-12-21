@@ -6,7 +6,9 @@ try{
 const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
 await page.goto('http://127.0.0.1:8765/index.html');await page.locator('main').waitFor();
 console.log('startup',await page.title(),errors);
-assert.match(await page.title(),/RC9.19.3/);assert.deepEqual(errors,[]);
+assert.match(await page.title(),/IT Infrastructure Lab/);
+assert.equal(await page.evaluate(()=>typeof LabDhcpRC9193?.leases),'function','DHCP module must be loaded');
+assert.deepEqual(errors,[]);
 await page.evaluate(()=>{
  const server=data.vms[0];server.guest74={hostname:'dc01',ip:'10.32.44.2',prefix:24,gateway:'10.32.44.1',dns:'10.32.44.2'};
  Object.assign(server.os75=os75(server),{roles:['DHCP','DNS','Active Directory Domain Services'],services:{DNS:true,DHCP:false,SSH:false}});
