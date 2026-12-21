@@ -61,10 +61,55 @@ jobs:
               assert.match(await page.title(), /Infrastructure Lab/);
               assert.ok(await page.locator('button:visible').count() > 0);
               // Exercise real UI navigation and verify a saved task survives reload.
+              const header = page.locator('body > header.lab-masthead');
+              const operations = header.locator('summary').filter({hasText:/^Operations$/});
+              const administration = header.locator('summary').filter({hasText:/^Administration$/});
+              const learning = header.locator('summary').filter({hasText:/^Learning & help$/});
+              const checkMasthead = async (width, mode) => {
+                await page.setViewportSize({width,height:900});
+                const result = await header.evaluate(h => {
+                  const r=h.getBoundingClientRect(), n=document.querySelector('body > nav'), m=document.querySelector('main');
+                  const next=n&&getComputedStyle(n).display!=='none'?n:m;
+                  const visible=[...h.querySelectorAll('button,summary,.lab-identity,.lab-version,.lab-session')]
+                    .filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible');
+                  return {bottom:r.bottom,next:next.getBoundingClientRect().top,
+                    outside:visible.filter(e=>{const b=e.getBoundingClientRect();return b.left < -1||b.right > innerWidth+1||b.top<r.top-1||b.bottom>r.bottom+1;}).map(e=>e.textContent.trim()),
+                    commands:[...h.querySelectorAll('.lab-menu-panel button')].map(e=>e.getAttribute('onclick'))};
+                });
+                assert.ok(result.next>=result.bottom-1, mode+' '+width+': masthead overlaps content');
+                assert.deepEqual(result.outside,[],mode+' '+width+': visible controls outside masthead');
+                assert.equal(new Set(result.commands).size,result.commands.length,'duplicate menu actions');
+                assert.ok(result.commands.includes('monitorRC7()'));
+                assert.ok(result.commands.includes('incidentRC8()'));
+              };
+              for(const width of [1920,1440,1280,1024,768,360]) await checkMasthead(width,'vCenter');
+              await page.setViewportSize({width:1280,height:900});
+              await operations.focus();
+              await page.keyboard.press('Space');
+              assert.equal(await header.locator('.lab-menu[open]').count(),1);
+              await administration.click();
+              assert.equal(await header.locator('.lab-menu[open]').count(),1);
+              await page.keyboard.press('Escape');
+              assert.equal(await header.locator('.lab-menu[open]').count(),0);
+              await learning.click();
+              await page.locator('body > nav').click({position:{x:2,y:2}});
+              assert.equal(await header.locator('.lab-menu[open]').count(),0);
+              await header.getByRole('button',{name:'Open ESXi Host Client',exact:true}).click();
+              for(const width of [1920,1280,768,360]) await checkMasthead(width,'ESXi');
+              await page.setViewportSize({width:1280,height:900});
+              await header.getByRole('button',{name:'NetApp System Manager',exact:true}).click();
+              for(const width of [1920,1280,768,360]) await checkMasthead(width,'NetApp');
+              await page.setViewportSize({width:1280,height:900});
+              await page.locator('#tree').getByRole('button',{name:'Return to VMware',exact:true}).first().click();
+              await checkMasthead(1280,'vCenter after mode switch');
+              console.log('PASS masthead: 15 responsive layouts, mode switches, keyboard, outside click and unique menu actions');
+              await operations.click();
               const monitoring = page.getByRole('button', {name:'Infrastructure monitoring', exact:true});
               await monitoring.click();
+              assert.equal(await header.locator('.lab-menu[open]').count(),0);
               await page.locator('dialog[open]').waitFor({state:'visible'});
               await page.keyboard.press('Escape');
+              await operations.click();
               const troubleshooting = page.getByRole('button', {name:'Troubleshooting', exact:true});
               await troubleshooting.click();
               await page.locator('dialog[open]').waitFor({state:'visible'});

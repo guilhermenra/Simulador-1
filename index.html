@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IT Infrastructure Lab 1.0-RC9.19.3-preview | vSphere</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IT Infrastructure Lab 1.0-RC9.19.4-preview | vSphere</title><style>
 *{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;color:#253746;background:#f4f7f9}header{background:#173747;color:white;display:flex;align-items:center;gap:18px;padding:15px 22px}header strong{font-size:20px}header small{margin-left:auto;color:#c5dce5}nav{background:white;border-bottom:1px solid #cad4da;padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap}button{cursor:pointer;border:1px solid #087aa5;background:white;color:#087aa5;border-radius:3px;padding:8px 12px;font-weight:600}button:hover{background:#e6f4fa}button.primary{background:#087aa5;color:white}button:disabled{opacity:.4;cursor:default}main{display:grid;grid-template-columns:255px 1fr;min-height:72vh}aside{background:white;border-right:1px solid #ccd7dd;padding:16px 8px}aside h4{margin:5px 12px 14px}aside button{border:0;text-align:left;width:100%;font-weight:400;color:#253746;padding:9px}aside .active{background:#dceef7;color:#006a94}article{padding:25px;min-width:0}h1{font-size:25px;font-weight:500;margin:0 0 6px}h2{font-size:17px;margin:22px 0 12px}p{line-height:1.5}.muted{color:#617782;font-size:13px}.tiles{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.tile{background:white;border:1px solid #ccd7dd;padding:16px;flex:1;min-width:145px}.tile b{display:block;font-size:24px;margin:8px 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:12px;border-bottom:1px solid #dbe2e6}th{background:#edf2f5;color:#52646e;font-size:12px}tr[data-id]{cursor:pointer}tr[data-id]:hover{background:#e6f4fa}.scroll{overflow:auto}.good{color:#22834a}.off{color:#657680}.warn{color:#b2650b}.panel{background:white;padding:16px;border:1px solid #ccd7dd;margin:12px 0}.taskbar{background:white;border-top:1px solid #ccd7dd;padding:14px 22px}.taskbar h2{margin:0 0 10px}dialog{width:min(800px,95vw);border:1px solid #9aadb8;border-radius:4px;padding:0;box-shadow:0 8px 50px #0004}dialog::backdrop{background:#0d263b80}.modal-head{padding:18px 22px;background:#173747;color:white;font-size:20px}.modal-body{display:grid;grid-template-columns:210px 1fr;min-height:350px}.steps{background:#edf2f5;padding:15px}.steps div{padding:10px 5px;color:#75848d}.steps .current{font-weight:700;color:#087aa5;background:#d9eaf2}.fields{padding:22px}.fields h2{margin:0 0 16px}label{display:block;margin:13px 0 5px;font-weight:600}input,select{width:100%;padding:9px;border:1px solid #aebdc6;border-radius:2px;background:white;font:inherit}footer{padding:15px 22px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #ccd7dd}.error{color:#b22525;margin:12px 0}.exercise{border-left:4px solid #087aa5;background:#eaf4f8;padding:12px 16px;margin:15px 0}.exercise b{display:block;margin-bottom:5px}@media(max-width:700px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #ccd7dd}article{padding:15px}.modal-body{grid-template-columns:1fr}.steps{display:none}header small{display:none}}
 
 header{background:#172f40;position:sticky;top:0;z-index:3;padding:11px 20px}header strong{font-weight:500}nav{gap:2px;padding:7px 12px;background:#f6f8fa}nav button{border-color:transparent;border-radius:0;font-size:13px;padding:10px}nav button.primary{background:#dbeef7;color:#006b97;border-bottom:3px solid #0079b8}main{grid-template-columns:290px minmax(0,1fr);min-height:67vh}aside{padding:10px 8px;background:#f9fbfc}article{background:#fff;padding:20px 24px}aside button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}aside input{margin-bottom:10px}aside button.selected{background:#cde7f6;color:#005b85;font-weight:600}.breadcrumb{font-size:12px;color:#617782;margin-bottom:12px}.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #ccd7dd;margin:16px 0}.tabs button{border:0;color:#425c6b;border-radius:0;font-weight:400}.tabs .primary{background:#e9f4fa;color:#006e9c;border-bottom:3px solid #0079b8;font-weight:600}.tile{border:1px solid #d5e0e6;border-radius:3px;min-width:135px}.taskbar{max-height:240px;overflow:auto;background:#f7f9fa}.taskbar table td{padding:8px}.meter{height:8px;background:#e2e9ef;border-radius:3px;overflow:hidden;margin-top:6px}.meter span{display:block;background:#0079ac;height:100%}.ctx{position:fixed;z-index:12;background:white;border:1px solid #bac9d2;box-shadow:0 6px 20px #142b3830;padding:5px;min-width:190px}.ctx button{display:block;width:100%;text-align:left;border:0;font-weight:400;color:#243c49}.terminal{background:#10202c;color:#e4f4ee;padding:14px;border-radius:3px;min-height:220px;max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px monospace}.consoleform{display:flex;gap:8px;margin-top:8px}.consoleform input{flex:1}.note{color:#526a79;font-size:12px;margin:10px 0}.warnpanel{background:#fff8e9;border-left:3px solid #ca871b;padding:12px}.modal-body{min-height:290px}.fields{max-height:64vh;overflow:auto}.task-fail{color:#b22525}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar input{max-width:280px}.tree-label{font-size:11px;text-transform:uppercase;color:#627885;padding:8px 12px}.status-dot{font-size:10px;margin-right:5px}.spark{width:100%;height:100px;display:block}.meterlabel{display:flex;justify-content:space-between;gap:12px;margin:8px 0 3px} @media(max-width:700px){main{grid-template-columns:1fr}header{position:static}article{padding:14px}aside{max-height:250px;overflow:auto}.fields{max-height:58vh}}
@@ -32,7 +32,97 @@ body.nt05 header.nt69header{height:56px;min-height:56px;display:flex;align-items
 /* v0.6.10: local styles only; isolate vCenter typography and ONTAP masthead */
 body.clarity66{font:13px/1.45 "Segoe UI",Arial,sans-serif;color:#253746}body.clarity66 button,body.clarity66 input,body.clarity66 select,body.clarity66 textarea{font-family:inherit;font-size:12px;line-height:1.4}body.clarity66 header{min-height:44px;padding:7px 14px;gap:10px;flex-wrap:wrap}body.clarity66 header strong{font-size:16px}body.clarity66 header button{padding:5px 9px;font-size:12px}body.clarity66 nav{padding:0 10px;gap:3px}body.clarity66 nav button{padding:9px 12px;font-size:12px}body.clarity66 #tree{font-size:13px}body.clarity66 #content{font-size:13px}body.clarity66 #content h1{font-size:23px}body.clarity66 #content h2{font-size:16px}body.clarity66 th,body.clarity66 td{font-size:12px;padding:8px 10px;border-bottom:1px solid #dbe2e6}body.clarity66 th{background:#edf2f5;color:#52646e;font-weight:600}body.clarity66 .tile b{font-size:23px}body.clarity66 .actions button{padding:6px 10px}body.clarity66 .v65tree summary{font-size:13px}body.clarity66 .v65tree button{font-size:12px}
 body.nt05 header.nt69header{background:#0067b9;color:white;border-bottom:1px solid #00569c}body.nt05 .nt69brand b,body.nt05 .nt69brand span{color:white}body.nt05 .nt69brand b{font-weight:700}body.nt05 .nt69header button.nt69icon,body.nt05 .nt69menu summary{color:white}body.nt05 .nt69header button.nt69icon:hover,body.nt05 .nt69menu summary:hover{background:#00599f}body.nt05 .nt69search input{background:#fff;color:#253746;border-color:#a8c8e4}body.nt05 .nt69search>svg{color:#526875}body.nt05 .nt69drop,body.nt05 .nt69results{color:#263746;background:white}body.nt05 .nt69dot{background:#ffca66}
-</style><style>.phys612{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.phys612 section{border:1px solid #b9cbd5;padding:14px;background:var(--panel,#fff)}.phys612wire{text-align:center;padding:12px;color:#0079b8}.tabs612{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #bccbd4;margin-bottom:16px}.recent612{margin-top:24px;border:1px solid #b9cbd5;padding:10px}.recent612 summary{cursor:pointer;font-weight:600}.alarm612{color:#b45309;font-size:11px}</style><style>.hw614grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.hw614card{border:1px solid #bccbd4;padding:12px;min-width:0}.hw614card input,.hw614card select{max-width:100%;width:100%;box-sizing:border-box}.hw614card h3{margin:0 0 10px}</style><style>.dcui619{background:#e5c62d;color:#171717;padding:20px;font-family:monospace}.hw614card{overflow-wrap:anywhere}@media(max-width:700px){.phys612,.hw614grid{grid-template-columns:1fr!important}dialog{max-width:96vw!important;max-height:90dvh!important;overflow:auto}#steps{max-height:72px;overflow:auto}#fields{min-width:0;overflow:auto}.tabs612{gap:4px}.tabs612 button{white-space:normal}.scroll{overflow-x:auto}header{flex-wrap:wrap;height:auto!important}.recent612{max-width:100%;overflow:auto}}</style><style>.guest74{background:#183448;color:#fff;padding:20px;border-radius:5px}.guest74 input,.guest74 select{color:#182c38;background:white}.guest74 button{background:white;color:#12628c}</style></head><body><header><strong>◈ vSphere Client</strong><span>IT Infrastructure Lab · v0.6.9</span><small>administrator@lab.local · SIMULAÇÃO</small></header><nav id="nav"></nav><main><aside><h4>Inventory</h4><div id="tree"></div></aside><article id="content"></article></main><section class="taskbar"><h2>Recent Tasks</h2><div class="scroll" id="tasks"></div></section><dialog id="modal"><div class="modal-head" id="mt"></div><div class="modal-body"><div class="steps" id="steps"></div><div class="fields" id="fields"></div></div><footer id="mf"></footer></dialog><script src="js/lab-backup.js"></script><script src="js/lab-state-rc13.js"></script><script src="js/lab-dhcp.js"></script><script>
+</style><style>.phys612{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.phys612 section{border:1px solid #b9cbd5;padding:14px;background:var(--panel,#fff)}.phys612wire{text-align:center;padding:12px;color:#0079b8}.tabs612{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #bccbd4;margin-bottom:16px}.recent612{margin-top:24px;border:1px solid #b9cbd5;padding:10px}.recent612 summary{cursor:pointer;font-weight:600}.alarm612{color:#b45309;font-size:11px}</style><style>.hw614grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.hw614card{border:1px solid #bccbd4;padding:12px;min-width:0}.hw614card input,.hw614card select{max-width:100%;width:100%;box-sizing:border-box}.hw614card h3{margin:0 0 10px}</style><style>.dcui619{background:#e5c62d;color:#171717;padding:20px;font-family:monospace}.hw614card{overflow-wrap:anywhere}@media(max-width:700px){.phys612,.hw614grid{grid-template-columns:1fr!important}dialog{max-width:96vw!important;max-height:90dvh!important;overflow:auto}#steps{max-height:72px;overflow:auto}#fields{min-width:0;overflow:auto}.tabs612{gap:4px}.tabs612 button{white-space:normal}.scroll{overflow-x:auto}header{flex-wrap:wrap;height:auto!important}.recent612{max-width:100%;overflow:auto}}</style><style>.guest74{background:#183448;color:#fff;padding:20px;border-radius:5px}.guest74 input,.guest74 select{color:#182c38;background:white}.guest74 button{background:white;color:#12628c}</style><style>
+/* RC9.19.4: responsive lab masthead; all tools remain available. */
+body:not(.nt05):not(.host03) header.lab-masthead,
+body.host03 header.lab-masthead,
+body.nt05 header.nt69header.lab-masthead {
+  display:flex; flex-wrap:wrap; align-items:center;
+  height:auto !important; min-height:64px; padding:11px 20px;
+  gap:12px 24px; overflow:visible; position:relative; z-index:12;
+}
+body:not(.nt05):not(.host03) header.lab-masthead {
+  background:#173747; border-bottom:1px solid #274b60;
+}
+body.host03 header.lab-masthead { background:#304d60; }
+.lab-masthead .lab-identity {
+  display:flex; flex-direction:column; gap:3px; flex:0 0 auto;
+  min-width:0; white-space:normal;
+}
+body header.lab-masthead .lab-identity strong {
+  font-size:18px; font-weight:600; line-height:1.25; color:inherit; margin:0;
+}
+.lab-masthead .lab-version {font-size:11px; color:#c8dce7; line-height:1.3;}
+.lab-masthead .lab-platforms, .lab-masthead .lab-tools {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0;
+}
+.lab-masthead .lab-platforms {padding-left:20px; border-left:1px solid #ffffff2c;}
+body header.lab-masthead .lab-platforms button,
+body header.lab-masthead .lab-menu summary {
+  background:transparent; color:white; border:1px solid #ffffff55;
+  border-radius:5px; padding:8px 11px; font:500 12px/1.3 "Segoe UI",Arial,sans-serif;
+  min-height:34px; display:inline-flex; align-items:center; gap:8px;
+  cursor:pointer; white-space:nowrap;
+}
+body header.lab-masthead .lab-platforms button:hover,
+body header.lab-masthead .lab-menu summary:hover,
+body header.lab-masthead .lab-menu[open] summary {
+  background:#ffffff1c; border-color:#d5e8f4;
+}
+.lab-masthead .lab-tools {margin-left:auto;}
+.lab-masthead .lab-menu {position:relative; min-width:0;}
+.lab-masthead .lab-menu summary {list-style:none;}
+.lab-masthead .lab-menu summary::-webkit-details-marker {display:none;}
+.lab-masthead .lab-menu summary::after {
+  content:""; width:6px; height:6px; border-right:1.5px solid currentColor;
+  border-bottom:1.5px solid currentColor; transform:rotate(45deg); margin:0 2px 3px 2px;
+}
+.lab-masthead .lab-menu[open] summary::after {transform:rotate(225deg); margin-bottom:-3px;}
+.lab-masthead .lab-menu-panel {
+  position:absolute; top:calc(100% + 7px); right:0; z-index:40;
+  width:250px; max-width:calc(100vw - 24px);
+  padding:5px; border:1px solid #c8d6de; border-radius:6px;
+  background:#fff; color:#253746; box-shadow:0 8px 24px #102a3a30;
+}
+body header.lab-masthead .lab-menu-panel button {
+  width:100%; display:block; text-align:left; border:0; border-radius:3px;
+  padding:10px 12px; background:white; color:#253746;
+  font:500 13px/1.35 "Segoe UI",Arial,sans-serif; white-space:normal;
+  overflow-wrap:anywhere;
+}
+body header.lab-masthead .lab-menu-panel button:hover,
+body header.lab-masthead .lab-menu-panel button:focus-visible {background:#eaf3f8;color:#005d87;}
+body header.lab-masthead :is(button,summary):focus-visible {
+  outline:2px solid #e7b955; outline-offset:2px;
+}
+body header.lab-masthead .lab-session {
+  display:block; margin:0; padding-left:16px; border-left:1px solid #ffffff2c;
+  color:#c8dce7; font-size:11px; white-space:nowrap;
+}
+body.nt05 header.nt69header.lab-masthead {gap:10px 20px;}
+body.nt05 .lab-masthead .nt69search {min-width:160px; margin-left:0;}
+body.nt05 .lab-masthead .nt69right {margin-left:0; flex-wrap:wrap;}
+body.nt05 .lab-masthead .nt69brand {flex-wrap:wrap; gap:4px 12px; white-space:normal;}
+/* Menus stay in normal document flow on small screens, with no clipped actions. */
+@media(max-width:900px){
+  body:not(.nt05):not(.host03) header.lab-masthead,
+  body.host03 header.lab-masthead,
+  body.nt05 header.nt69header.lab-masthead {padding:10px 14px; gap:10px 16px;}
+  .lab-masthead .lab-tools {margin-left:0;}
+  .lab-masthead .lab-platforms {border-left:0; padding-left:0;}
+  body header.lab-masthead .lab-session {padding-left:0;border:0;}
+  .lab-masthead .lab-menu-panel {left:0; right:auto;}
+}
+@media(max-width:600px){
+  .lab-masthead .lab-platforms, .lab-masthead .lab-tools {width:100%;}
+  .lab-masthead .lab-tools {align-items:stretch;}
+  .lab-masthead .lab-menu {flex:1 1 100%;}
+  body header.lab-masthead .lab-menu summary {width:100%;justify-content:space-between;}
+  .lab-masthead .lab-menu-panel {position:static;width:100%;max-width:none;margin-top:5px;box-shadow:none;}
+  body.nt05 .lab-masthead .nt69search {flex:1 1 100%;max-width:none;}
+  body.nt05 .lab-masthead .nt69right {width:100%;}
+}
+</style></head><body><header><strong>◈ vSphere Client</strong><span>IT Infrastructure Lab · v0.6.9</span><small>administrator@lab.local · SIMULAÇÃO</small></header><nav id="nav"></nav><main><aside><h4>Inventory</h4><div id="tree"></div></aside><article id="content"></article></main><section class="taskbar"><h2>Recent Tasks</h2><div class="scroll" id="tasks"></div></section><dialog id="modal"><div class="modal-head" id="mt"></div><div class="modal-body"><div class="steps" id="steps"></div><div class="fields" id="fields"></div></div><footer id="mf"></footer></dialog><script src="js/lab-backup.js"></script><script src="js/lab-state-rc13.js"></script><script src="js/lab-dhcp.js"></script><script>
 const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* RC1.1: shared state persistence adapter. Existing storage key and JSON format retained. */
 
@@ -280,7 +370,7 @@ function storage03(){let tabs=['Datastores','Adapters','Devices','Persistent Mem
 function hostVM03(){let vs=data.vms.filter(v=>v.host===host03());return top03('Virtual Machines')+'<div class="h03body">'+panel03(['Name','State','Guest OS','CPU','Memory','Actions'],vs.map(v=>row([esc(v.name),v.on?'Powered on':'Powered off',esc(v.os),v.cpu,v.ram+' GB',btn03('Open','go(\'vm\','+v.id+')')],v.id)),btn03('＋ Create/Register VM','create04()'))+'</div>'}
 function hostSummary03(){let c=cfg03(),h=host03(),vs=data.vms.filter(v=>v.host===h&&v.on),cpu=vs.reduce((a,v)=>a+v.cpu,0),ram=vs.reduce((a,v)=>a+v.ram,0),u=stores.reduce((a,s)=>a+diskUsage(s),0);return top03('')+'<div class="h03body"><div class="h03tools">'+btn03('Manage with vCenter',"changeMode03('vcenter')")+btn03('＋ Create/Register VM','create04()')+btn03(c.maintenance?'Exit maintenance mode':'Enter maintenance mode','maintenance03()')+btn03(c.online?'Shut down':'Start',"hostPower03('"+(c.online?'Shut down':'Start')+"')")+btn03('Reboot',"hostPower03('Reboot')")+btn03('↻ Refresh','render()')+'</div><div class="h03grid"><div><h1>▣ '+esc(h)+'</h1><p>Version: 7.0 Update 3 (reference)</p><p>State: '+(!c.online?'Offline':c.maintenance?'Maintenance mode':'Normal · managed by simulated vCenter')+'</p><p>Uptime: '+(c.online?Math.max(0,Math.floor((Date.now()-c.boot)/60000))+' min':'—')+'</p></div><div><p>CPU allocation: '+cpu+' / 32 vCPU'+meter(cpu,32)+'</p><p>Memory allocation: '+ram+' / 128 GB'+meter(ram,128)+'</p><p>Shared storage consumed: '+u+' / '+stores.reduce((a,s)=>a+cap05(s),0)+' GB'+meter(u,stores.reduce((a,s)=>a+cap05(s),0))+'</p></div></div><div class="h03info">This host is managed by the simulated vCenter Server.</div>'+(!link03(h,pg03(h,c.vmks[0].pg)).ok?'<div class="h03warn">Management connectivity degraded (simulation).</div>':'')+(c.services['TSM-SSH']?'<div class="h03warn">SSH is enabled. Disable SSH unless required for administrative purposes.</div>':'')+'<div class="h03grid"><div class="h03panel"><h2>Hardware</h2>'+table(['Property','Value'],[row(['Manufacturer','HPE']),row(['Model','ProLiant DL385 Gen11']),row(['CPU','32 lab CPUs']),row(['Memory','128 GB'])])+'</div><div class="h03panel"><h2>Configuration</h2>'+table(['Property','Value'],[row(['ESXi reference','7.0 U3']),row(['Host Client reference','2.13.2']),row(['vSphere HA','Not configured']),row(['vMotion','Requires VMkernel configuration'])])+'</div></div><p class="note">All host values are fictional. Allocation is a lab metric, not live CPU usage.</p></div>'}
 function monitor03(){let tabs=['Performance','Events','Tasks','Logs'],b='';if(tab03==='Performance'){let vs=data.vms.filter(v=>v.host===host03()&&v.on);b='<div class="panel"><p>Running VM CPU allocation'+meter(vs.reduce((a,v)=>a+v.cpu,0),32)+'</p><p>Running VM memory allocation'+meter(vs.reduce((a,v)=>a+v.ram,0),128)+'</p><p class="note">Allocation estimates only; no live telemetry.</p></div>'}else{let names=data.vms.filter(v=>v.host===host03()).map(v=>v.name),ts=data.tasks.filter(t=>t.target===host03()||names.includes(t.target));b=taskTable(ts)+'<p class="note">Lab event/task history only; no ESXi system logs.</p>'}return top03('Monitor',tabs)+'<div class="h03body">'+b+'</div>'}
-function about03(){form03('About · ESXi Host Client simulation','<h2>IT Infrastructure Lab v0.6.9</h2><p>Visual reference: ESXi Host Client 2.13.2</p><p>Operational reference: ESXi 7.0 Update 3</p><p>Independent educational simulation. No real ESXi connection or VMware affiliation.</p>','closeModal()','Close')}
+function about03(){form03('About · ESXi Host Client simulation','<h2>IT Infrastructure Lab 1.0-RC9.19.4-preview</h2><p>Visual reference: ESXi Host Client 2.13.2</p><p>Operational reference: ESXi 7.0 Update 3</p><p>Independent educational simulation. No real ESXi connection or VMware affiliation.</p>','closeModal()','Close')}
 function side03(){let h=host03(),n=data.vms.filter(v=>v.host===h).length;return '<select aria-label="Select simulated host" onchange="changeMode03(\'host\',this.selectedIndex)">'+hosts.map((x,i)=>'<option '+(i===idx03?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+['Host','Manage','Monitor','Virtual Machines','Storage','Networking'].map(s=>btn((s==='Manage'||s==='Monitor'?'　　':'')+s+(s==='Virtual Machines'?'  ('+n+')':''),"nav03('"+s+"')",s===section03)).join('')}
 render=function(){init03();renderPrev03();let head=document.querySelector('header');document.body.classList.toggle('host03',mode03==='host');if(head){head.innerHTML='<strong>'+(mode03==='host'?'▣ ESXi Host Client':'◈ vSphere Client')+'</strong><span>IT Infrastructure Lab · v0.6.9</span><button class="mode03" onclick="changeMode03(\''+(mode03==='host'?'vcenter':'host')+'\')">'+(mode03==='host'?'Switch to vCenter':'Open ESXi Host Client')+'</button><small>administrator@lab.local · SIMULATION</small><button class="mode03" onclick="about03()">About</button>'}if(mode03!=='host'){let a=document.querySelector('aside h4');if(a)a.textContent='Inventory';return}let a=document.querySelector('aside h4');if(a)a.textContent='⌂ Navigator';$('tree').innerHTML=side03();if(view==='vm'&&vm()){$('content').innerHTML='<div class="vm03">'+viewVM(vm())+'</div>'}else{$('content').innerHTML=({Host:hostSummary03,Manage:manageView03,Monitor:monitor03,Storage:storage03,Networking:netView03,'Virtual Machines':hostVM03}[section03]||hostSummary03)()}if(query03&&$('table03')?.querySelectorAll)filter03(query03)};
 
@@ -1054,7 +1144,7 @@ const volRC3old=volumesView05;volumesView05=function(){let c=a05();return volRC3
 const lunRC3old=lunsView05;lunsView05=function(){return lunRC3old()+'<h2>LUN lifecycle</h2>'+table(['LUN','Capacity GB','Actions'],a05().luns.map((l,i)=>row([esc(l.name),l.size,btn('Resize','lunResizeRC3('+i+')')+btn('Unmap','lunUnmapRC3('+i+')')+btn('Delete','lunDeleteRC3('+i+')')])) )};
 function storageHealthRC3(){form03('Storage connectivity · ESXi',table(['Datastore','Host','Capacity GB','Consumed GB','Access'],stores.flatMap(s=>hosts.map(h=>row([esc(s),esc(h),cap05(s),diskUsage(s),esc(access05(h,s).reason)]))))+'<p>Capacity and connectivity are simulated; no real storage commands are executed.</p>','closeModal()','Close')}
 const storageMoveRC3old=storage613;storage613=function(id){migrateRC24(id);if(draftRC24?.id===id){draftRC24.type=1;draftRC24.step=1;showRC24()}};
-const renderRC3=render;render=function(){renderRC3();let h=document.querySelector('header');if(h){h.innerHTML=h.innerHTML.replace(/1[.]0-RC2[.]4/g,'1.0-RC9.19.3-preview');h.insertAdjacentHTML('beforeend',btn('Storage connectivity','storageHealthRC3()'))}};render();
+const renderRC3=render;render=function(){renderRC3();let h=document.querySelector('header');if(h){h.innerHTML=h.innerHTML.replace(/1[.]0-RC2[.]4/g,'1.0-RC9.19.4-preview');h.insertAdjacentHTML('beforeend',btn('Storage connectivity','storageHealthRC3()'))}};render();
 
 /* RC6 incremental: per-VM Linux filesystem, shell and service lifecycle.
  * Additive state under os75; existing guest commands remain available.
@@ -1554,5 +1644,72 @@ const dhcpRunBase=guestRun74;guestRun74=function(id){
  }
  return dhcpRunBase(id);
 };
+
+/* RC9.19.4 — Group the existing header controls after every legacy render.
+   Move the original nodes (not clones) so actions and dynamic labels are preserved. */
+function organizeHeaderRC9194(){
+ const header=document.querySelector('body > header');
+ if(!header)return;
+ header.classList.add('lab-masthead');
+ const direct=[...header.children];
+ const controls=direct.filter(el=>el.tagName==='BUTTON');
+ const action=el=>(el.getAttribute('onclick')||'').split('(')[0].trim();
+ const make=(tag,cls)=>{const el=document.createElement(tag);el.className=cls;return el;};
+ if(!nt05){
+  const title=direct.find(el=>el.tagName==='STRONG');
+  const version=direct.find(el=>el.tagName==='SPAN');
+  const session=direct.find(el=>el.tagName==='SMALL');
+  const identity=make('div','lab-identity');
+  if(title){title.textContent=mode03==='host'?'ESXi host lab':'Infrastructure Lab';identity.append(title);}
+  if(version){version.className='lab-version';version.textContent=(mode03==='host'?'Host management':'Virtualization')+' · 1.0-RC9.19.4-preview';identity.append(version);}
+  header.prepend(identity);
+  const platforms=make('div','lab-platforms');
+  platforms.setAttribute('role','group');platforms.setAttribute('aria-label','Lab modules');
+  for(const control of controls.filter(el=>['changeMode03','open05'].includes(action(el))))platforms.append(control);
+  if(platforms.childElementCount)header.append(platforms);
+  if(session){session.className='lab-session';session.textContent='Simulation · '+identity94;}
+ }
+ const tools=make('div','lab-tools');
+ tools.setAttribute('role','group');tools.setAttribute('aria-label','Lab tools');
+ const groups=[
+  ['Operations',['monitorRC7','incidentRC8','auditModal63','storageHealthRC3','esxConsole64']],
+  ['Administration',['admin94','coreStatusRC12','auditPanelRC14']],
+  ['Learning & help',['training99','about03']]
+ ];
+ function group(label,items){
+  if(!items.length)return;
+  const details=make('details','lab-menu');
+  const trigger=document.createElement('summary');trigger.textContent=label;
+  const panel=make('div','lab-menu-panel');
+  details.append(trigger,panel);
+  for(const control of items){
+   // The role is shown in the session label; keep the original Administration action.
+   if(action(control)==='admin94')control.textContent='Users & permissions';
+   panel.append(control);
+  }
+  tools.append(details);
+ }
+ for(const [label,actions] of groups)group(label,actions.flatMap(name=>controls.filter(el=>el.parentElement===header&&action(el)===name)));
+ group('More tools',controls.filter(el=>el.parentElement===header));
+ if(tools.childElementCount)header.append(tools);
+ const session=header.querySelector(':scope > .lab-session');
+ if(session)header.append(session);
+}
+const renderHeaderRC9194=render;
+render=function(){renderHeaderRC9194();organizeHeaderRC9194();};
+document.addEventListener('click',e=>{
+ const picked=e.target.closest?.('.lab-menu');
+ const command=e.target.closest?.('.lab-menu-panel button');
+ for(const menu of document.querySelectorAll('.lab-masthead .lab-menu[open]')){
+  if(menu!==picked||command){menu.open=false;if(menu===picked&&command&&!document.querySelector('dialog[open]'))menu.querySelector('summary')?.focus();}
+ }
+ // Native details handles mouse, Enter and Space without custom ARIA menu semantics.
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+ const menu=document.querySelector('.lab-masthead .lab-menu[open]');
+ if(menu){menu.open=false;menu.querySelector('summary')?.focus();e.preventDefault();}
+});
+render();
 
 </script></body></html>

@@ -75,3 +75,11 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - Limites: um escopo direto por servidor; sem DHCP relay, DORA por pacotes, IPv6, failover, APIPA, atualização DNS dinâmica ou agendamento real de T1/T2. Reservas identificam o adaptador principal da VM; firewall continua modelando TCP, não UDP DHCP. Nenhum sistema operacional ou pacote de rede real é executado.
 - Referências: https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-scopes e https://learn.microsoft.com/windows-server/administration/windows-commands/ipconfig
 - Validação: 138 testes Node locais aprovados (114 anteriores e 24 novos); sintaxe JavaScript aprovada. Teste de navegador específico incorporado ao CI; Chromium local indisponível neste ambiente. Homologação 1.0 e publicação pública ainda não comprovadas.
+
+
+## RC9.19.4 — organização da barra superior
+
+- Cabeçalho responsivo com identidade e versão do laboratório, troca de módulos e sessão simulada. A navegação principal permanece separada e a altura passa a acompanhar o conteúdo.
+- Menus Operations (monitoramento, troubleshooting, diagnósticos, storage e ESXi Shell), Administration (usuários, estado e auditoria) e Learning & help (treinamento e About). Os controles originais são movidos, mantendo suas ações e sem alterar a persistência ou o DHCP.
+- O cabeçalho do NetApp mantém pesquisa e controles específicos. Menus fecham ao selecionar uma ação, clicar fora ou pressionar Escape; em telas estreitas expandem no fluxo da página.
+- Regressão: cobertura de layout em seis larguras, três modos, navegação por teclado, alternância de módulos e ações dos menus no Chromium do CI. Homologação visual integral 1.0 fora do escopo desta correção.
