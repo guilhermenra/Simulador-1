@@ -71,12 +71,13 @@ jobs:
                   const r=h.getBoundingClientRect(), n=document.querySelector('body > nav'), m=document.querySelector('main');
                   const next=n&&getComputedStyle(n).display!=='none'?n:m;
                   const visible=[...h.querySelectorAll('button,summary,.lab-identity,.lab-version,.lab-session')]
-                    .filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible');
+                    .filter(e=>!e.closest('details:not([open]) > :not(summary)')&&e.getClientRects().length&&getComputedStyle(e).visibility==='visible');
                   return {bottom:r.bottom,next:next.getBoundingClientRect().top,
                     outside:visible.filter(e=>{const b=e.getBoundingClientRect();return b.left < -1||b.right > innerWidth+1||b.top<r.top-1||b.bottom>r.bottom+1;}).map(e=>e.textContent.trim()),
                     commands:[...h.querySelectorAll('.lab-menu-panel button')].map(e=>e.getAttribute('onclick'))};
                 });
                 assert.ok(result.next>=result.bottom-1, mode+' '+width+': masthead overlaps content');
+                assert.equal(await header.locator('.lab-menu-panel:visible').count(),0,'closed menus must not show panels');
                 assert.deepEqual(result.outside,[],mode+' '+width+': visible controls outside masthead');
                 assert.equal(new Set(result.commands).size,result.commands.length,'duplicate menu actions');
                 assert.ok(result.commands.includes('monitorRC7()'));
