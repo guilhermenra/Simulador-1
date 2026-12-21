@@ -102,3 +102,12 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - Central de estudos: dez perguntas originais de diagnóstico, feedback somente após conclusão, pontuação e explicação; tentativa local à sessão, não muda VMs nem progresso anterior.
 - Política de desenvolvimento independente: `THIRD_PARTY_NOTICES.md`; referências oficiais e limites em `TECHNICAL_REFERENCES.md`. Nenhum código de outros simuladores incorporado.
 - 162 testes Node locais aprovados (149 anteriores + 13 novos); sintaxe JS. Teste Chromium incluído no CI (executável local ausente). Homologação visual, operacional e comparativos com hardware real seguem pendentes.
+
+## RC9.22 — DDI corporativo e ingresso no domínio
+
+- Simulação independente de IPAM/DDI, externa às VMs: DNS 192.0.2.53, VLAN 100, DHCP com escopo 192.0.2.100–120 e reservas. Não reproduz a interface Cisco; endereços e serviços fictícios. A ativação é explícita.
+- Laboratório 3 usa somente AD DS; configuração do provedor externo e publicação de A/SRV LDAP/Kerberos em Corporate DDI. O ingresso e gpupdate consultam o mesmo modelo. O diagnóstico mostra DNS, VLAN e estado esperado; cliente de estudo pré-seleciona estudo.lab.
+- Laboratório 4 usa DHCP externo e não exige função DHCP no Windows. Windows DNS/DHCP permanece disponível para outros exercícios e estados antigos; migração do DC requer escolha explícita e preserva registros locais.
+- Escopo direto e predefinido, sem DHCP relay, autenticação real, DNSSEC, integração Cisco, SRV completo ou atualização dinâmica segura. O DDI/IPAM corporativo real não foi identificado: esta entrega representa a arquitetura genérica.
+- Referências: Cisco Network Registrar (https://www.cisco.com/site/us/en/products/security/network-registrar/index.html); Microsoft Active Directory Servers and Dynamic DNS (https://learn.microsoft.com/en-us/windows/win32/ad/active-directory-servers-and-dynamic-dns).
+- 168 testes Node aprovados localmente; teste de fluxo de ingresso e DHCP pelo Chromium incluído no CI. Não homologado em produção.
