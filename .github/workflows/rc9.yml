@@ -35,7 +35,12 @@ jobs:
       - name: Install browser test runtime
         run: |
           npm install --prefix "$RUNNER_TEMP/rc9-browser" --no-save --no-package-lock playwright@1.51.1
-          "$RUNNER_TEMP/rc9-browser/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/rc9-browser/node_modules/.bin/playwright" install chromium
+          # Hosted runners already include most Chromium libraries. Verify launch before using apt.
+          if ! NODE_PATH="$RUNNER_TEMP/rc9-browser/node_modules" node -e 'require("playwright").chromium.launch({headless:true}).then(b=>b.close()).catch(e=>{console.error(e);process.exitCode=1})'; then
+            "$RUNNER_TEMP/rc9-browser/node_modules/.bin/playwright" install-deps chromium
+            NODE_PATH="$RUNNER_TEMP/rc9-browser/node_modules" node -e 'require("playwright").chromium.launch({headless:true}).then(b=>b.close()).catch(e=>{console.error(e);process.exitCode=1})'
+          fi
       - name: Browser startup and reload smoke test
         env:
           NODE_PATH: ${{ runner.temp }}/rc9-browser/node_modules
