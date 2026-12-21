@@ -66,3 +66,12 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - [CI 50665433426](https://github.com/guilhermenra/Simulador-1/actions/runs/50665433426): concluído com sucesso; logs individuais não inspecionados.
 - `5c37d6bb4adc8005eae7f160b058ada3e1796e21`: matriz de falhas de conectividade para política de domínio (cliente, controlador, DNS, VLAN e IP estático); execução CI pendente de confirmação.
 - Pages: consulta pública de 20/12/2026 indisponível. DHCP integrado, comparação visual e aferição por procedimento ainda pendentes. Não homologado.
+
+## RC9.19.3 — DHCP IPv4 integrado
+
+- DHCP Manager: escopo IPv4 com prefixo CIDR (1–30, máximo de 65.536 IPs), opções 003 gateway e 006 DNS, duração, estado do escopo, serviço, reservas por MAC e tabela de concessões.
+- Cliente: MAC local simulado, atribuição por VLAN/port group, exclusão de IPs ocupados/reservados, esgotamento, renovação/liberação e expiração. Ao ligar/configurar a VM ou abrir a console, há tentativa de aquisição quando necessário; uma liberação manual exige nova renovação ou reinicialização/configuração. A lease válida é preservada quando o serviço para.
+- Comandos simulados: ipconfig /all, /renew, /release, Get-DhcpServerv4Lease, Get-DhcpServerv4Reservation, nslookup; IPv4 e DNS efetivos são usados pelas verificações AD/GPO e TCP. Dados estáticos, backup schema 1 e chave local foram preservados.
+- Limites: um escopo direto por servidor; sem DHCP relay, DORA por pacotes, IPv6, failover, APIPA, atualização DNS dinâmica ou agendamento real de T1/T2. Reservas identificam o adaptador principal da VM; firewall continua modelando TCP, não UDP DHCP. Nenhum sistema operacional ou pacote de rede real é executado.
+- Referências: https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-scopes e https://learn.microsoft.com/windows-server/administration/windows-commands/ipconfig
+- Validação: 138 testes Node locais aprovados (114 anteriores e 24 novos); sintaxe JavaScript aprovada. Teste de navegador específico incorporado ao CI; Chromium local indisponível neste ambiente. Homologação 1.0 e publicação pública ainda não comprovadas.

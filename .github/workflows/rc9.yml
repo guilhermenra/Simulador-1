@@ -353,3 +353,4 @@ jobs:
             } finally { await browser.close(); }
           })().catch(e=>{console.error(e);process.exitCode=1;});
           NODE
+          node tests/rc9-dhcp-browser.cjs
