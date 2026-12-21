@@ -401,3 +401,4 @@ jobs:
           NODE
           node tests/rc9-dhcp-browser.cjs
           node tests/rc920-study-browser.cjs
+          node tests/rc921-practice-browser.cjs

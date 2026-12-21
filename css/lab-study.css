@@ -48,3 +48,13 @@ body.study-mode .study-shell button.primary {background:#087c88;border-color:#08
 
 .study-shell .study-guide-link {display:inline-block;color:#086b7c;border:1px solid #8db6c2;background:#fff;padding:8px 12px;border-radius:5px;text-decoration:none;font-weight:600;font-size:13px;}
 .study-shell .study-guide-link:hover {background:#e8f5f6;}
+
+/* Original assessment layout: no external assets. */
+.practice-questions{max-height:min(55vh,540px);overflow:auto;padding:0 8px 0 0}
+.practice-question{padding:12px;margin:0 0 12px;border:1px solid #c5d3db;border-radius:6px;min-width:0}
+.practice-question legend{font-weight:650;padding:0 6px}
+.practice-question label{display:flex;gap:8px;align-items:baseline;padding:6px 0;cursor:pointer}
+.practice-question input[type=radio]{width:auto;flex:none}
+.practice-question h3{margin:0 0 8px}
+.practice-score{font-size:20px;color:#19515e}
+#practiceStatusRC921{color:#9a360f;font-weight:bold}

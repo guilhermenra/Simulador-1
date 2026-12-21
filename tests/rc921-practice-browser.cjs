@@ -1,0 +1,44 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.LAB_CHROMIUM?{executablePath:process.env.LAB_CHROMIUM}: {})});
+ try{
+  const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:8765/index.html');
+  await page.locator('main').waitFor();
+  await page.locator('body > nav').getByRole('button',{name:'Central de estudos',exact:true}).click();
+  const before=await page.evaluate(()=>JSON.stringify(data));
+  await page.locator('.study-overview').getByRole('button',{name:'Avaliação de conhecimentos'}).click();
+  const dialog=page.locator('dialog[open]');
+  assert.equal(await dialog.locator('fieldset').count(),10);
+  await dialog.getByRole('button',{name:'Concluir avaliação'}).click();
+  assert.match(await dialog.getByRole('status').innerText(),/Responda todas/);
+  const questions=await page.evaluate(()=>LabPracticeRC921.questions.map(q=>({id:q.id,correct:q.correct})));
+  for(const [i,q] of questions.entries())await dialog.locator('input[name="practice-'+q.id+'"][value="'+(i===0?(q.correct+1)%3:q.correct)+'"]').check();
+  await dialog.getByRole('button',{name:'Concluir avaliação'}).click();
+  assert.match(await dialog.innerText(),/9 de 10.*90%/);
+  assert.equal(await page.evaluate(()=>JSON.stringify(data)),before);
+  await dialog.getByRole('button',{name:'Refazer avaliação'}).click();
+  assert.equal(await dialog.locator('input:checked').count(),0);
+  await page.setViewportSize({width:360,height:800});
+  assert.equal(await dialog.evaluate(d=>d.getBoundingClientRect().right<=innerWidth+1),true);
+  await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+  await page.setViewportSize({width:1280,height:900});
+  await page.evaluate(()=>esxConsole64());
+  await page.locator('#esxInput64').fill('esxcli network nic list');await page.locator('#esxInput64').press('Enter');
+  assert.match(await page.locator('#esxOut64').innerText(),/vmnic0.*Up/);
+  await page.evaluate(()=>{cfg03(esxHost64).nics[0].link=false;});
+  await page.locator('#esxInput64').fill('esxcli network nic list');await page.locator('#esxInput64').press('Enter');
+  assert.match(await page.locator('#esxOut64').innerText(),/vmnic0.*Down/);
+  await page.evaluate(()=>{cfg03(esxHost64).nics[0].link=true;closeModal();const v=data.vms[0];v.guest74={hostname:'test',ip:'192.0.2.20',prefix:24};v.listeners93=[8080];guestShell74(v.id);});
+  const cmd=async q=>{await page.locator('#guestCmd74').fill(q);await dialog.getByRole('button',{name:'Run',exact:true}).click();return page.locator('#guestOut74').innerText();};
+  assert.match(await cmd('Get-NetIPAddress -AddressFamily IPv4'),/192\.0\.2\.20.*Manual/);
+  assert.match(await cmd('Get-NetTCPConnection -State Listen'),/8080.*Listen/);
+  assert.match(await cmd('Get-NetAdapter'),/Ethernet.*Up/);
+  await page.evaluate(()=>{closeModal();const c=a05();c.power=true;c.initialized=true;c.svms.push({id:'s',name:'svm-test',protocol:'iSCSI'});c.groups.push({id:'g',name:'igroup-test',svm:'s',hosts:[hosts[0]]});});
+  assert.match(await page.evaluate(()=>cli05('lun igroup show')),/svm-test.*igroup-test.*iSCSI.*1/);
+  assert.match(await page.evaluate(()=>cli05('lun igroup initiator show')),/igroup-test.*iqn/);
+  assert.deepEqual(errors,[]);console.log('RC9.21 practice UI, score, state, ESXi and Windows diagnostics passed');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

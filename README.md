@@ -93,3 +93,12 @@ RC9.16.6: GPMC, OUs, herança, precedência, vínculos múltiplos e filtragem po
 - Progresso salvo no mesmo estado do laboratório, com identificação individual dos passos. A conclusão exige todos os checks automáticos e manuais; conclusão histórica não garante que a configuração continue válida. Falhas de gravação são reportadas. Atalhos navegam, não executam a configuração pelo aluno.
 - Dados de exercício reservados ao simulador: nomes ESTUDO, domínio estudo.lab e endereços de documentação. Não executar estes passos em produção. As lições ensinam o modelo implementado; DHCP relay, tráfego real, hardware/OS real, HA integral e automação completa de todos os procedimentos continuam fora do escopo. Salve backup antes de testar falhas ou restauração.
 - Validação local: 149 testes Node (138 anteriores + 11 da central), sintaxe dos scripts; teste Chromium adicional no CI. Fidelidade integral e homologação da 1.0 permanecem pendentes.
+
+## RC9.21 — diagnóstico e avaliação independente (21/12/2026)
+
+- ESXi Shell: corrigida a listagem de NICs físicas; novos comandos de consulta de vSwitch/uplinks, port groups/VLAN, IPv4 VMkernel, manutenção e energia de VM por ID do host selecionado.
+- Windows Server: consulta simplificada de adaptador, IPv4 efetivo (incluindo DHCP), listeners TCP e estado de serviços instalados por nome. Saídas derivadas da configuração simulada, não de um SO real.
+- ONTAP: consulta de grupos iniciadores, IQNs e mapeamento de LUN por SVM e volume; distingue LUN sem mapeamento e cluster indisponível. Não simula comandos ou protocolo SAN reais.
+- Central de estudos: dez perguntas originais de diagnóstico, feedback somente após conclusão, pontuação e explicação; tentativa local à sessão, não muda VMs nem progresso anterior.
+- Política de desenvolvimento independente: `THIRD_PARTY_NOTICES.md`; referências oficiais e limites em `TECHNICAL_REFERENCES.md`. Nenhum código de outros simuladores incorporado.
+- 162 testes Node locais aprovados (149 anteriores + 13 novos); sintaxe JS. Teste Chromium incluído no CI (executável local ausente). Homologação visual, operacional e comparativos com hardware real seguem pendentes.
