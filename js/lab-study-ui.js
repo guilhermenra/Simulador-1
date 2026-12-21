@@ -21,9 +21,18 @@ function studyPersistRC920(id,value){
  if(!save()){if(previous===undefined)delete data.studyRC920;else data.studyRC920=previous;studyMessageRC920='error:Não foi possível salvar o progresso local. Verifique o estado do armazenamento do navegador.';return false;}
  return true;
 }
-function studyManualRC920(id,step,value){
- const next=LabStudyRC920.change(data,id,step,value);
- if(next){studyMessageRC920='';studyPersistRC920(id,next);render();}
+function studyManualRC920(id,step,input){
+ const value=input.checked,next=LabStudyRC920.change(data,id,step,value);
+ if(!next)return;
+ studyMessageRC920='';
+ if(!studyPersistRC920(id,next)){studyRenderRC920();return;}
+ // Keep the actual checkbox mounted, so keyboard focus and the checked state remain stable.
+ const status=input.closest('.study-step')?.querySelector('.study-step-head span');
+ if(status){status.textContent=value?'✓ Confirmado':'Pendente · manual';status.classList.toggle('study-ok',value);}
+ const lesson=LabStudyRC920.byId(id),results=LabStudyRC920.evaluate(lesson,studyContextRC920());
+ const meta=document.querySelector('.study-detail .study-meta');
+ if(meta)meta.textContent=lesson.area+' · '+lesson.level+' · '+results.filter(x=>x.ok).length+'/'+results.length+' passos';
+ document.querySelector('.study-detail .study-status')?.remove();
 }
 function studyVerifyRC920(id){
  const result=LabStudyRC920.complete(studyContextRC920(),id);
@@ -58,7 +67,7 @@ function studyRenderRC920(){
   const c=checks[i],label=c.ok?(c.kind==='auto'?'✓ Verificado':'✓ Confirmado'):(c.kind==='auto'?'Pendente · automático':'Pendente · manual');
   return '<section class="study-step"><div class="study-step-head"><h3>'+(i+1)+'. '+esc(s.title)+'</h3><span class="'+(c.ok?'study-ok':'')+'">'+label+'</span></div><p>'+esc(s.how)+'</p><p class="study-expect"><b>Resultado esperado:</b> '+esc(s.expect)+'</p><div class="study-actions">'+
   (s.route?btn('Abrir área','studyLaunchRC920(\''+s.route+'\')'):'')+
-  (!s.check?'<label class="study-check"><input type="checkbox" '+(c.ok?'checked':'')+' onchange="studyManualRC920(\''+current.id+'\',\''+s.id+'\',this.checked)"> Confirmo que executei e verifiquei este passo</label>':'')+'</div></section>';
+  (!s.check?'<label class="study-check"><input type="checkbox" '+(c.ok?'checked':'')+' onchange="studyManualRC920(\''+current.id+'\',\''+s.id+'\',this)"> Confirmo que executei e verifiquei este passo</label>':'')+'</div></section>';
  }).join('');
  const prereq=current.needs.length?'<div class="study-prereq"><b>Pré-requisitos recomendados:</b> '+current.needs.map(id=>{const l=api.byId(id);return esc(l.title)+(api.record(data,id).completedAt?' ✓':'');}).join(' · ')+'</div>':'';
  const next=lessons[lessons.indexOf(current)+1];
